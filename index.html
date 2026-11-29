@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta property="og:title" content="You've got mail from Shehab &amp; Amina"><meta property="og:type" content="website"><meta property="og:url" content="https://shehabsalama3007.github.io/shehab-and-amina/"><meta property="og:image" content="https://shehabsalama3007.github.io/shehab-and-amina/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg"><meta name="twitter:card" content="summary_large_image"><meta property="og:description" content="Tuesday 22 December · 6:30 PM · Hyde Park, Villa 91, Cluster 2"><meta name="robots" content="noindex"><title>Shehab & Amina</title>
+<meta property="og:title" content="You've got mail from Shehab &amp; Amina"><meta property="og:type" content="website"><meta property="og:url" content="https://shehabsalama3007.github.io/shehab-and-amina/"><meta property="og:image" content="https://shehabsalama3007.github.io/shehab-and-amina/og2.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg"><meta name="twitter:card" content="summary_large_image"><meta property="og:description" content="Tuesday 22 December 2026 · 6:30 PM · Hyde Park, Villa 91, Cluster 2 · Kindly reply by 10 December 2026"><meta name="robots" content="noindex"><title>Shehab & Amina</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Allura&family=Pinyon+Script&family=Jost:wght@400;500&display=swap" rel="stylesheet">
@@ -132,6 +132,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 #rsvp{width:min(100%,420px);min-height:54px;font-size:17px;letter-spacing:.06em}
 #sheet{position:fixed;inset:0;z-index:40}
 .scrim{position:absolute;inset:0;background:rgba(8,11,18,.6);opacity:0;transition:opacity .32s ease-out}
+.due{margin:2px 0 16px;font:400 13px/1.4 var(--sans);color:#a3adbd}
 .panel{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;max-height:90svh;overflow:auto;overscroll-behavior:contain;background:#1a2234;border-radius:18px 18px 0 0;padding:26px 20px max(24px,env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.35);transform:translateY(100%);transition:transform .4s cubic-bezier(.16,1,.3,1)}
 #sheet.open .scrim{opacity:1}#sheet.open .panel{transform:none}
 #sheet.closing .panel{transition-duration:.32s;transition-timing-function:cubic-bezier(.5,0,.75,0)}
@@ -284,6 +285,7 @@ input:focus-visible{outline:2px solid var(--paper);outline-offset:1px}
     <button class="x" id="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <form id="form" novalidate>
       <h2 id="q-title">Will you join us?</h2>
+      <p class="due">Kindly reply by 10 December 2026</p>
       <label for="nm">Your full name</label>
       <input id="nm" enterkeyhint="done" autocomplete="name" maxlength="100" placeholder="e.g. Nour Hassan">
       <div class="opts" role="radiogroup" aria-label="Your reply">
