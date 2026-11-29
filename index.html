@@ -639,7 +639,7 @@ const nm = $('#nm'), send = $('#send'), msg = $('#msg'), guests = $('#guests');
 // when this page is shown inside the invitation's own link, that page saves replies quietly
 addEventListener('message', e => { if (e.data && e.data.type === 'rsvp-host') host = e.source; });
 if (parent !== window) try { parent.postMessage({ type: 'rsvp-hello' }, '*'); } catch (x) {}
-document.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => { choice = b.dataset.v; document.querySelectorAll('.opt').forEach(o => o.setAttribute('aria-checked', o === b)); $('#howmany').hidden = guests.hidden = choice !== 'Joyfully accept'; msg.textContent = ''; upd(); }));
+document.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => { choice = b.dataset.v; document.querySelectorAll('.opt').forEach(o => o.setAttribute('aria-checked', o === b)); $('#howmany').hidden = guests.hidden = true; msg.textContent = ''; upd(); }));
 function renderGuests() {
   const keep = [...guests.querySelectorAll('input')].map(i => i.value);
   guests.textContent = '';
