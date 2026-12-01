@@ -140,8 +140,13 @@ button,a{-webkit-tap-highlight-color:transparent}
 #page{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;padding:max(50px,calc(env(safe-area-inset-top) + 44px)) 12px max(10px,env(safe-area-inset-bottom))}
 .cardzone{flex:1;min-height:0;width:100%;display:grid;place-items:center}
 #slot{position:relative;height:100%;max-height:calc((100vw - 24px) * 1.3333);max-width:100%;aspect-ratio:1086/1448;cursor:default}
-.bar{flex:none;height:82px;width:100%;display:grid;place-items:center}
-#rsvp{width:min(100%,420px);min-height:54px;font-size:17px;letter-spacing:.06em}
+.bar{flex:none;height:82px;width:100%;display:flex;align-items:center;justify-content:center;gap:12px}
+.btn2{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 20px;border-radius:10px;border:1px solid rgba(244,239,228,.38);color:#f4efe4;font:500 16px/1 var(--sans);text-decoration:none;transition:transform .12s var(--out)}
+.btn2:active{transform:scale(.97)}
+.btn2:focus-visible{outline:2px solid var(--paper);outline-offset:3px}
+#rsvp{flex:0 1 300px;min-width:0;min-height:54px;font-size:17px;letter-spacing:.06em}
+.bar{padding:0 16px;box-sizing:border-box}
+.btn2{flex:none;min-height:54px}
 #sheet{position:fixed;inset:0;z-index:40}
 .scrim{position:absolute;inset:0;background:rgba(8,11,18,.6);opacity:0;transition:opacity .32s ease-out}
 .due{margin:2px 0 16px;font:400 13px/1.4 var(--sans);color:#a3adbd}
@@ -288,7 +293,7 @@ input:focus-visible{outline:2px solid var(--paper);outline-offset:1px}
 
 <main id="page">
   <div class="cardzone"><div id="slot"></div></div>
-  <div class="bar rv"><button class="cta" id="rsvp">RSVP</button><button class="txt" id="change" hidden>Change my reply</button></div>
+  <div class="bar rv"><button class="cta" id="rsvp">RSVP</button><button class="txt" id="change" hidden>Change my reply</button><a class="btn2" id="loc" href="https://maps.app.goo.gl/aNFWvee5eTvfKQkn6" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="9.5" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Location</a></div>
 </main>
 <div id="sheet" hidden>
   <div class="scrim" id="scrim"></div>
@@ -661,6 +666,7 @@ function query() { const q = new URLSearchParams(); q.set(EN.join, choice); q.se
 function upd() { if (SILENT) return; send.href = FORM + '?' + query().toString(); }
 if (SILENT) { send.removeAttribute('href'); send.removeAttribute('target'); send.setAttribute('role', 'button'); }
 nm.addEventListener('input', () => { msg.textContent = ''; upd(); }); upd();
+[send, ...document.querySelectorAll('.opt')].forEach(el => el.addEventListener('mousedown', e => e.preventDefault()));
 function nope(m, el) { msg.textContent = m; send.classList.remove('shake'); void send.offsetWidth; send.classList.add('shake'); if (el) el.focus(); }
 let replied = false;
 const sheet = $('#sheet');
@@ -670,7 +676,18 @@ $('#rsvp').addEventListener('click', openSheet);
 $('#close').addEventListener('click', closeSheet);
 $('#scrim').addEventListener('click', closeSheet);
 addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
+function fillBack() {
+  const first = clean(nm.value).split(' ')[0], yes = choice === 'Joyfully accept';
+  $('#b-head').textContent = 'Thank you, ' + first;
+  $('#b-body').textContent = yes ? 'We’re looking forward to having you there on Tuesday 22 December at 6:30 PM.' : 'You’ll be missed. Thank you for letting us know.';
+  $('#bkl').hidden = !yes; $('#bflo').hidden = yes;
+  replied = true; $('#rsvp').hidden = true; $('#change').hidden = false;
+}
+const MEM = 'sa-rsvp-2026';
+try { const m = JSON.parse(localStorage.getItem(MEM) || 'null');
+  if (m && m.n) { nm.value = m.n; choice = m.c; document.querySelectorAll('.opt').forEach(o => o.setAttribute('aria-checked', o.dataset.v === choice)); fillBack(); upd(); } } catch (x) {}
 async function thanks() {
+  try { localStorage.setItem(MEM, JSON.stringify({ n: clean(nm.value), c: choice })); } catch (x) {}
   const first = clean(nm.value).split(' ')[0], cd = $('#card'), yes = choice === 'Joyfully accept';
   $('#b-head').textContent = 'Thank you, ' + first;
   $('#b-body').textContent = yes
@@ -689,8 +706,12 @@ send.addEventListener('click', e => {
   upd();
   if (SILENT) { e.preventDefault(); send.setAttribute('aria-busy', 'true'); send.textContent = 'Sending…';
     const body = query(); body.delete('submit');
-    fetch(FORM, { method: 'POST', mode: 'no-cors', body }).then(() => { send.removeAttribute('aria-busy'); send.textContent = 'Send my reply'; thanks(); },
-      () => { send.removeAttribute('aria-busy'); send.textContent = 'Send my reply'; nope('No connection. Please try again'); });
+    let fin = false; const ok = () => { if (fin) return; fin = true; send.removeAttribute('aria-busy'); send.textContent = 'Send my reply'; thanks(); };
+    const fail = () => { if (fin) return; fin = true; send.removeAttribute('aria-busy'); send.textContent = 'Send my reply'; nope('No connection. Please try again'); };
+    let beacon = false; try { beacon = !!(navigator.sendBeacon && navigator.sendBeacon(FORM, body)); } catch (x) {}
+    if (beacon) { setTimeout(ok, 350); return; }
+    if (!navigator.onLine) return fail();
+    fetch(FORM, { method: 'POST', mode: 'no-cors', body }).then(ok, fail); setTimeout(ok, 6000);
     return; }
   if (host) { e.preventDefault(); send.setAttribute('aria-busy', 'true'); send.textContent = 'Sending…';
     const id = Math.random().toString(36).slice(2);
@@ -704,7 +725,7 @@ send.addEventListener('click', e => {
 $('#change').addEventListener('click', () => { $('#card').classList.remove('flipped'); openSheet(); });
 $('#slot').addEventListener('click', e => { if (replied && !e.target.closest('a')) $('#card').classList.toggle('flipped'); });
 $('#form').addEventListener('submit', e => e.preventDefault());
-document.addEventListener('pointerdown', e => { const a = document.activeElement; if (a && a.tagName === 'INPUT' && !(e.target.closest && e.target.closest('input'))) a.blur(); });
+document.addEventListener('pointerdown', e => { const a = document.activeElement; if (a && a.tagName === 'INPUT' && !(e.target.closest && e.target.closest('input, button, a, [role=button], [role=radio]'))) a.blur(); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); e.target.blur(); } });
 }
 </script>
