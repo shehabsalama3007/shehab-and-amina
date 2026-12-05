@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#efe8da">
+<title>Shehab &amp; Amina · Photos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Pinyon+Script&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pb.css">
+<style>
+/* C · the scrapbook: an ivory guest-book page, every photo taped in with washi tape */
+html,body{background:#efe8da;color:var(--ink);color-scheme:light}
+.paper{position:fixed;inset:0;background:#efe8da}
+.paper::before{content:"";position:absolute;inset:0;background:var(--tex);opacity:.5;mix-blend-mode:multiply}
+.paper img{position:absolute;width:min(30vw,150px);filter:saturate(.9)}
+.paper .f1{left:-13vw;top:-9vw;rotate:-20deg}
+.paper .f2{right:-14vw;bottom:-10vw;rotate:160deg}
+.top h1{color:#3b5170;text-shadow:none;font-size:clamp(30px,10.4vw,40px)}
+.top p{color:#55657c}
+.snd{color:#55657c}
+.book{flex:1;overflow-y:auto;overscroll-behavior:contain;position:relative;scrollbar-width:none}
+.book::-webkit-scrollbar{display:none}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px;padding:18px 22px 28px;max-width:520px;margin:0 auto}
+.it{position:relative;border:0;background:none;padding:0}
+.it .pol{box-shadow:0 1px 2px rgba(60,45,25,.28),0 6px 14px rgba(60,45,25,.16)}
+.it:nth-child(even){margin-top:28px}
+.tape{position:absolute;left:50%;top:-11px;width:48%;height:24px;margin-left:-24%;z-index:2;clip-path:polygon(0 8%,4% 0,8% 10%,12% 0,16% 8%,20% 0,80% 0,84% 9%,88% 0,92% 8%,96% 0,100% 10%,100% 92%,96% 100%,92% 90%,88% 100%,84% 92%,80% 100%,20% 100%,16% 91%,12% 100%,8% 92%,4% 100%,0 90%)}
+.empty{position:absolute;inset:0;display:grid;place-content:center;margin:0;text-align:center;font:500 24px/1.25 var(--serif);color:#7c8696;pointer-events:none;padding:0 40px}
+.bar .cta{background:var(--ink);color:#f6f1e6}
+.bar .cta .fill{background:#4a5d78}
+.bar .ib{color:var(--ink);border-color:rgba(47,63,86,.45)}
+.cover{position:absolute;inset:0;z-index:10;transform-origin:0 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#e3d9c5;display:grid;place-content:center;justify-items:center;box-shadow:6px 0 18px rgba(60,45,25,.25);visibility:hidden}
+.cover::before{content:"";position:absolute;inset:0;background:var(--tex);opacity:.55;mix-blend-mode:multiply}
+.cover .rib{position:absolute;left:50%;top:0;bottom:0;width:16px;margin-left:-8px;background:#e2c27c;box-shadow:inset 0 0 0 1px #b8974c}
+.cover .b{position:relative;width:120px;margin-top:-10px;scale:0}
+.cover .b svg{display:block;width:100%;height:auto}
+.cover h2{position:relative;margin:0;font:400 44px/1.1 var(--names);color:#3b5170;background:#e3d9c5;padding:4px 14px}
+.wrap{flex:1;position:relative;perspective:1600px;display:flex;flex-direction:column;min-height:0}
+.note{position:absolute;inset:0;display:grid;place-content:center}
+.note h2{color:#2f3f56}.note p{color:#55657c}
+.vf{background:#141a25}
+</style>
+</head>
+<body>
+<div class="paper" aria-hidden="true"><img class="f1" src="fA.webp" alt=""><img class="f2" src="fA.webp" alt=""></div>
+<main class="app">
+  <header class="top"><h1>Shehab &amp; Amina</h1><p>The book opens 23 Dec at 10 AM</p></header>
+  <div class="wrap">
+    <section class="book" id="book" aria-label="Your photos"><p class="empty" id="empty">Your photos get taped in here</p><div class="grid" id="grid"></div></section>
+    <div class="cover" id="cover" aria-hidden="true"><i class="rib"></i><h2>Shehab &amp; Amina</h2><div class="b"></div></div>
+  </div>
+  <div class="bar">
+    <button class="ib" id="camb" aria-label="Take a photo" hidden></button>
+    <button class="ib" id="gal" aria-label="Add from your gallery"></button>
+    <button class="cta" id="main"><i class="fill"></i><span>Take a photo</span></button>
+  </div>
+</main>
+<script src="pb.js"></script>
+<script>
+{
+const { $, h, R, wait, reduce, sfx, buzz, photos } = PB;
+PB.soundButton();
+$('#camb').innerHTML = PB.icon.cam; $('#gal').innerHTML = PB.icon.gal; $('#cover .b').innerHTML = PB.bow;
+const grid = $('#grid'), TAPE = ['rgba(160,184,216,.78)', 'rgba(232,210,150,.82)', 'rgba(190,208,170,.82)', 'rgba(226,196,190,.8)'];
+let busy = false, sent = false;
+function item(p, i) {
+  const rnd = R(p.id * 13 + 7), r = rnd() * 7 - 3.5, tr = rnd() * 12 - 6;
+  const it = h(`<button class="it" data-id="${p.id}" aria-label="Photo ${i + 1}"><i class="tape"></i></button>`);
+  it.style.rotate = r.toFixed(1) + 'deg'; const t = $('.tape', it); t.style.background = TAPE[(rnd() * TAPE.length) | 0]; t.style.rotate = tr.toFixed(1) + 'deg';
+  it.append(PB.polaroid(p.url, p.born)); it.onclick = () => viewer.open(photos.indexOf(p));
+  return it;
+}
+function render(fresh = []) {
+  grid.innerHTML = ''; photos.forEach((p, i) => grid.append(item(p, i)));
+  $('#empty').hidden = !!photos.length || sent; ui();
+  // new photos are pressed onto the page, then taped down
+  fresh.forEach((p, k) => {
+    const it = grid.querySelector(`[data-id="${p.id}"]`); if (!it) return; const pol = $('.pol', it), tape = $('.tape', it);
+    pol.style.opacity = 0; tape.style.clipPath = 'inset(0 100% 0 0)';
+    setTimeout(() => {
+      if (k === fresh.length - 1) it.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+      pol.style.opacity = '';
+      pol.animate([{ transform: 'translateY(-26px) rotate(5deg) scale(1.12)', opacity: 0, boxShadow: '0 22px 30px rgba(60,45,25,.25)' }, { transform: 'none', opacity: 1 }], { duration: reduce ? 1 : 460, easing: PB.OUT });
+      setTimeout(() => { sfx('tape'); tape.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: reduce ? 1 : 300, easing: PB.OUT, fill: 'forwards' }).finished.then(() => tape.style.clipPath = ''); }, reduce ? 0 : 420);
+    }, reduce ? 0 : 160 + k * 300);
+  });
+}
+function ui() {
+  const n = photos.length, m = $('#main');
+  $('#camb').hidden = !n; $('.fill', m).style.transform = 'scaleX(0)';
+  $('span', m).textContent = n ? `Send ${PB.plural(n)}` : 'Take a photo';
+}
+const shooter = PB.shooter({ onClose: f => { if (f.length) render(f); } });
+const openCam = () => { if (sent) reset(); shooter.open(); };
+$('#camb').onclick = openCam;
+$('#gal').onclick = async () => { if (sent) reset(); const f = await PB.pick(false); render(f.map(x => PB.add(x))); };
+const viewer = PB.viewer(() => render());
+
+$('#main').onclick = async () => {
+  if (busy) return; const n = photos.length;
+  if (!n) return openCam();
+  busy = true;
+  const sending = PB.send($('#main'), n), cover = $('#cover');
+  // close the book, tie it with the ribbon
+  cover.style.visibility = 'visible';
+  await cover.animate([{ transform: 'rotateY(-178deg)' }, { transform: 'rotateY(0)' }], { duration: reduce ? 1 : 820, easing: PB.MOVE, fill: 'forwards' }).finished;
+  sfx('tie'); await wait(200); sfx('pop');
+  $('.b', cover).animate([{ scale: 0 }, { scale: 1 }], { duration: reduce ? 1 : 420, easing: PB.OUT, fill: 'forwards' });
+  await sending; await wait(300);
+  sfx('sent'); buzz([10, 40, 10]);
+  await cover.animate([{ transform: 'none' }, { transform: 'translateY(-10px)', offset: .25 }, { transform: `translateY(${-innerHeight}px) rotate(-4deg)` }], { duration: reduce ? 1 : 850, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }).finished;
+  cover.getAnimations().forEach(a => a.cancel()); $('.b', cover).getAnimations().forEach(a => a.cancel()); cover.style.visibility = 'hidden';
+  photos.length = 0; sent = true; render();
+  const note = h(`<div class="note"><h2>Sent</h2><p>${PB.plural(n)} taped in. The whole book opens 23 December, 10 AM</p><p class="demo">Preview only, nothing was uploaded</p></div>`);
+  $('#book').append(note); note.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: PB.OUT });
+  $('span', $('#main')).textContent = 'Take more';
+  busy = false;
+};
+function reset() { sent = false; $('#book .note')?.remove(); render(); }
+render();
+}
+</script>
+</body>
+</html>

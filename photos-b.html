@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151d2d">
+<title>Shehab &amp; Amina · Photos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Pinyon+Script&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pb.css">
+<style>
+/* B · the fairy-light line: every photo is pegged on a string of lights in the invitation's garden */
+.lines{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:6px 0 24px;position:relative;scrollbar-width:none}
+.lines::-webkit-scrollbar{display:none}
+.line{position:relative;height:calc(var(--pw) * 1.22 + 70px)}
+.line>svg{position:absolute;left:0;top:0;width:100%;height:80px;overflow:visible}
+.bulb{transition:opacity .3s}
+.hang{position:absolute;width:var(--pw);margin-left:calc(var(--pw) / -2);transform-origin:50% 0;animation:sway var(--d,5s) ease-in-out var(--dl,0s) infinite alternate}
+@keyframes sway{from{rotate:-1.6deg}to{rotate:1.6deg}}
+.hang button{display:block;width:100%;border:0;padding:0;background:none}
+.hang .pol{margin-top:-8px}
+.peg{position:relative;z-index:2;display:block;width:12px;height:30px;margin:-14px auto 0;border-radius:2px;background:#cfae7c;box-shadow:inset -3px 0 0 #b8925c,0 2px 3px rgba(0,0,0,.35)}
+.peg::after{content:"";position:absolute;left:2px;right:2px;top:12px;height:3px;background:#8c8a85;border-radius:1px}
+.empty{margin:0;position:absolute;left:0;right:0;top:calc(var(--pw) * .7 + 40px);text-align:center;font:500 24px/1.2 var(--serif);color:#aab4c4}
+.note{position:absolute;inset:0;display:grid;place-content:center}
+</style>
+</head>
+<body>
+<div id="g"></div>
+<main class="app">
+  <header class="top"><h1>Shehab &amp; Amina</h1><p>Photos develop 23 Dec at 10 AM</p></header>
+  <section class="lines" id="lines" aria-label="Your photos"></section>
+  <div class="bar">
+    <button class="ib" id="camb" aria-label="Take a photo" hidden></button>
+    <button class="ib" id="gal" aria-label="Add from your gallery"></button>
+    <button class="cta" id="main"><i class="fill"></i><span>Take a photo</span></button>
+  </div>
+</main>
+<script src="pb.js"></script>
+<script>
+{
+const { $, h, R, wait, reduce, sfx, buzz, photos } = PB;
+PB.garden($('#g'), { lights: false }); PB.soundButton();
+$('#camb').innerHTML = PB.icon.cam; $('#gal').innerHTML = PB.icon.gal;
+const lines = $('#lines');
+let busy = false, sent = false;
+const pw = () => Math.min(innerWidth * .27, 140);
+const setPW = () => lines.style.setProperty('--pw', pw() + 'px');
+addEventListener('resize', () => { setPW(); render(); }); setPW();
+
+function string(W, k) {
+  const sag = 34, y0 = 16, Y = t => y0 + 2 * t * (1 - t) * 2 * sag; let s = `<path d="M-10 ${y0}Q${W / 2} ${y0 + 2 * sag} ${W + 10} ${y0}" fill="none" stroke="#0e141c" stroke-width="1.6"/>`;
+  const n = Math.round(W / 30); for (let i = 0; i <= n; i++) { const t = i / n, x = W * t, y = Y(t) + 5; s += `<g class="bulb" data-i="${i}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" fill="#f6d896" opacity=".16"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="#fbe3a8"/></g>`; }
+  return { svg: `<svg viewBox="0 0 ${W} 80" aria-hidden="true">${s}</svg>`, Y };
+}
+function render(fresh = []) {
+  const W = lines.clientWidth, n = photos.length, rows = Math.max(1, Math.ceil(n / 3)), rnd = R(5);
+  lines.innerHTML = '';
+  for (let r = 0; r < rows; r++) {
+    const ln = h('<div class="line"></div>'), st = string(W, r); ln.innerHTML = st.svg;
+    for (let c = 0; c < 3; c++) {
+      const i = r * 3 + c, p = photos[i]; if (!p) break;
+      const t = (c * 2 + 1) / 6, hg = h(`<div class="hang" data-id="${p.id}"><i class="peg"></i><button aria-label="Photo ${i + 1}"></button></div>`);
+      hg.style.left = (W * t) + 'px'; hg.style.top = (st.Y(t) - 2) + 'px';
+      hg.style.setProperty('--d', (4 + rnd() * 2.5).toFixed(2) + 's'); hg.style.setProperty('--dl', (-rnd() * 5).toFixed(2) + 's');
+      $('button', hg).append(PB.polaroid(p.url, p.born)); $('button', hg).onclick = () => viewer.open(i);
+      ln.append(hg);
+    }
+    lines.append(ln);
+  }
+  if (!n && !sent) lines.firstElementChild.append(h('<p class="empty">Your photos hang here</p>'));
+  ui();
+  // new photos drop onto the line one by one
+  fresh.forEach((p, k) => {
+    const hg = lines.querySelector(`.hang[data-id="${p.id}"]`); if (!hg) return; const pol = $('.pol', hg), peg = $('.peg', hg);
+    pol.style.opacity = 0; peg.style.opacity = 0;
+    setTimeout(() => {
+      if (k === fresh.length - 1) hg.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+      pol.style.opacity = ''; pol.animate([{ transform: 'translateY(-60px) rotate(-6deg) scale(1.08)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: reduce ? 1 : 520, easing: PB.OUT });
+      setTimeout(() => { peg.style.opacity = ''; peg.animate([{ transform: 'translateY(-18px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: reduce ? 1 : 220, easing: PB.OUT }); sfx('peg'); buzz(6); }, reduce ? 0 : 380);
+    }, reduce ? 0 : 160 + k * 230);
+  });
+}
+function ui() {
+  const n = photos.length, m = $('#main');
+  $('#camb').hidden = !n; m.querySelector('.fill').style.transform = 'scaleX(0)';
+  $('span', m).textContent = n ? `Send ${PB.plural(n)}` : 'Take a photo';
+}
+const shooter = PB.shooter({ onClose: f => { if (f.length) render(f); } });
+const openCam = () => { if (sent) reset(); shooter.open(); };
+$('#camb').onclick = openCam;
+$('#gal').onclick = async () => { if (sent) reset(); const f = await PB.pick(false); render(f.map(x => PB.add(x))); };
+const viewer = PB.viewer(() => render());
+
+$('#main').onclick = async () => {
+  if (busy) return; const n = photos.length;
+  if (!n) return openCam();
+  busy = true;
+  const sending = PB.send($('#main'), n);
+  // the lights twinkle along the strings
+  const bulbs = [...lines.querySelectorAll('.bulb')];
+  bulbs.forEach((b, i) => b.animate([{ opacity: 1 }, { opacity: .25 }, { opacity: 1 }], { duration: 600, delay: (i % 14) * 45, iterations: 2, easing: 'ease-in-out' }));
+  await wait(500);
+  // then each photo rises like a lantern
+  const hangs = [...lines.querySelectorAll('.hang')], top = lines.getBoundingClientRect().top;
+  sfx('peg');
+  const rises = hangs.map((hg, k) => { const pol = $('.pol', hg), r = pol.getBoundingClientRect(), dy = r.bottom - top + 120, sx = (k % 2 ? 1 : -1) * (10 + k % 3 * 6);
+    pol.style.boxShadow = '0 0 26px 6px rgba(246,216,150,.35),0 10px 22px rgba(4,7,14,.38)';
+    return pol.animate([{ transform: 'none' }, { transform: `translate(${sx}px,${-dy * .4}px) rotate(${sx / 4}deg)` }, { transform: `translate(${-sx / 2}px,${-dy}px) rotate(${-sx / 5}deg) scale(.85)`, opacity: 0 }], { duration: reduce ? 1 : 1600, delay: reduce ? 0 : Math.min(k * 140, 1400), easing: 'cubic-bezier(.45,0,.75,.6)', fill: 'forwards' }).finished; });
+  await Promise.all([sending, ...rises]);
+  sfx('sent'); buzz([10, 40, 10]);
+  photos.length = 0; sent = true; render();
+  const note = h(`<div class="note"><h2>Sent</h2><p>${PB.plural(n)} on their way. See everyone’s on 23 December, 10 AM</p><p class="demo">Preview only, nothing was uploaded</p></div>`);
+  lines.append(note); note.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: PB.OUT });
+  $('span', $('#main')).textContent = 'Take more';
+  busy = false;
+};
+function reset() { sent = false; render(); }
+render();
+}
+</script>
+</body>
+</html>

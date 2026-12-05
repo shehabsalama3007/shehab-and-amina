@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151d2d">
+<title>Shehab &amp; Amina · Photos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Pinyon+Script&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pb.css">
+<style>
+/* A · the garden camera: the screen is the back of an ivory instant camera tied with the invitation's bow */
+.table{flex:1;position:relative}
+.garden .far{bottom:56%}.garden .hedge{bottom:47%;height:15%}.garden .ground{height:48%}
+.pile{position:absolute;inset:8px 0;border:0;background:none;padding:0}
+.pile .pol{position:absolute;left:50%;top:50%;width:var(--pw);margin:calc(var(--pw) * -.6) 0 0 calc(var(--pw) * -.5)}
+.empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:500 24px/1.2 var(--serif);color:#aab4c4;pointer-events:none}
+.act{flex:none;height:78px;display:grid;place-items:center;padding:0 16px}
+.act p{margin:0;font-size:15px;color:var(--muted)}
+.cam{position:relative;flex:none;width:min(100%,440px);margin:0 auto;background:#efe7d6;border-radius:34px 34px 0 0;padding:30px 22px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -14px 36px rgba(4,7,14,.5);color:var(--ink)}
+.cam::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--tex);opacity:.45;mix-blend-mode:multiply;pointer-events:none}
+.slot{position:absolute;top:12px;left:50%;width:64%;translate:-50% 0;height:8px;border-radius:4px;background:#1b1f27;box-shadow:inset 0 2px 2px rgba(0,0,0,.6),0 1px 0 #fffaf0;z-index:3}
+.chute{position:absolute;left:50%;bottom:calc(100% - 16px);width:58%;translate:-50% 0;height:80svh;overflow:hidden;pointer-events:none;z-index:2;display:flex;align-items:flex-end;justify-content:center}
+.chute .pol{width:88%;flex:none}
+.cam .bow{position:absolute;right:14px;top:-24px;width:96px;rotate:10deg;z-index:4;filter:drop-shadow(0 4px 6px rgba(4,7,14,.35))}
+.cam .bow svg{display:block;width:100%;height:auto}
+.lcd{position:relative;margin:0 auto;width:min(64vw,250px,30svh);aspect-ratio:1;border-radius:22px;padding:7px;background:#20242c;box-shadow:inset 0 2px 4px rgba(0,0,0,.6),0 1px 0 #fffaf0}
+.screen{position:relative;width:100%;height:100%;border-radius:15px;overflow:hidden;background:#151920}
+.screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.screen .ask{border-radius:inherit}
+.count{position:absolute;left:12px;top:9px;z-index:2;font:500 15px/1 var(--sans);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
+.lflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3}
+.keys{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:16px}
+.keys .ib{color:var(--ink);border-color:rgba(47,63,86,.4)}
+.keys .ib:first-child{justify-self:start}.keys .ib:last-child{justify-self:end}
+.tie{position:absolute;pointer-events:none;z-index:20}
+.tie i{position:absolute;background:#e2c27c;box-shadow:inset 0 0 0 1px #b8974c}
+.tie .v{left:50%;top:-4%;bottom:-4%;width:12px;margin-left:-6px;clip-path:inset(0 0 100% 0)}
+.tie .hz{top:58%;left:-4%;right:-4%;height:12px;margin-top:-6px;clip-path:inset(0 100% 0 0)}
+.tie .b{position:absolute;left:50%;top:58%;width:96px;translate:-50% -55%;scale:0}
+.tie .b svg{display:block;width:100%;height:auto}
+.note{position:absolute;inset:0;display:grid;place-content:center}
+</style>
+</head>
+<body>
+<div id="g"></div>
+<main class="app">
+  <header class="top"><h1>Shehab &amp; Amina</h1><p>Photos develop 23 Dec at 10 AM</p></header>
+  <section class="table" aria-label="Your photos">
+    <p class="empty" id="empty">Your photos land here</p>
+    <button class="pile" id="pile" aria-label="See your photos" hidden></button>
+  </section>
+  <div class="act" id="act"><p id="hint">Take as many as you like</p><button class="cta" id="send" hidden><i class="fill"></i><span></span></button></div>
+  <div class="cam" id="cam">
+    <div class="chute" id="chute"></div>
+    <div class="slot"></div>
+    <div class="bow"></div>
+    <div class="lcd"><div class="screen" id="screen"><video muted playsinline></video><span class="count" id="count"></span><button class="ask" id="ask"></button><div class="lflash" id="lflash"></div></div></div>
+    <div class="keys">
+      <button class="ib" id="gal" aria-label="Add from your gallery"></button>
+      <button class="shut" id="shut" aria-label="Take a photo"><i></i></button>
+      <button class="ib" id="flip" aria-label="Switch camera"></button>
+    </div>
+  </div>
+</main>
+<script src="pb.js"></script>
+<script>
+{
+const { $, h, R, wait, reduce, sfx, buzz, photos, cam } = PB;
+PB.garden($('#g'), { dim: true }); PB.soundButton();
+$('.cam .bow').innerHTML = PB.bow; $('#gal').innerHTML = PB.icon.gal; $('#flip').innerHTML = PB.icon.flip;
+$('#ask').innerHTML = PB.icon.cam + '<span>Tap to wake the camera</span>';
+const video = $('#screen video'), pile = $('#pile'), rnd = R(11);
+const setPW = () => pile.parentElement.style.setProperty('--pw', Math.min(innerWidth * .44, 200, ($('.table').clientHeight - 16) / 1.25) + 'px');
+addEventListener('resize', setPW); setPW();
+
+let busy = false, sent = false;
+function ui() {
+  const n = photos.length;
+  $('#count').textContent = n ? n : '';
+  $('#empty').hidden = !!n || sent; pile.hidden = !n;
+  $('#hint').hidden = !!n; $('#send').hidden = !n;
+  $('#send span').textContent = `Send ${PB.plural(n)}`; $('#send .fill').style.transform = 'scaleX(0)';
+}
+async function wake() {
+  $('#ask span').textContent = 'Starting the camera';
+  const ok = await cam.start(video);
+  $('#ask').hidden = ok; if (!ok) $('#ask span').textContent = 'Tap to use your phone camera';
+  return ok;
+}
+$('#ask').onclick = async () => { if (!(await wake())) fromFiles(true); };
+
+function place(p, rot) {
+  const el = PB.polaroid(p.url, p.born); el.dataset.id = p.id;
+  const r = rot ?? (rnd() * 16 - 8), dx = rnd() * 24 - 12, dy = rnd() * 16 - 8;
+  el.style.transform = `translate(${dx}px,${dy}px) rotate(${r.toFixed(1)}deg)`; el.dataset.r = r;
+  pile.append(el); while (pile.children.length > 8) pile.firstElementChild.remove();
+  return el;
+}
+async function eject(p) {
+  // the print slides out of the slot, then lands on the table
+  const ch = $('#chute'), el = PB.polaroid(p.url, p.born); ch.append(el);
+  sfx('whir');
+  await el.animate([{ transform: 'translateY(102%)' }, { transform: 'translateY(0)' }], { duration: reduce ? 1 : 900, easing: 'linear', fill: 'forwards' }).finished;
+  const a = PB.rect(el), pw = parseFloat(pile.parentElement.style.getPropertyValue('--pw')), tb = PB.rect(pile);
+  const r1 = rnd() * 16 - 8, to = { left: tb.left + tb.width / 2 - pw / 2, top: tb.top + tb.height / 2 - pw * .6, width: pw, height: pw * 1.2 };
+  ch.removeChild(el); document.body.append(el);
+  await PB.fly(el, a, to, { dur: 560, lift: 40, r0: 0, r1 });
+  el.remove(); place(p, r1); ui();
+}
+async function shoot() {
+  if (busy) return;
+  if (sent) reset();
+  if (!cam.live() && !(await wake())) return fromFiles(true);
+  busy = true; sfx('shutter'); buzz(12);
+  $('#lflash').animate([{ opacity: 0 }, { opacity: .95, offset: .15 }, { opacity: 0 }], { duration: 360, easing: 'ease-out' });
+  $('#cam').animate([{ transform: 'none' }, { transform: 'translateY(3px)' }, { transform: 'none' }], { duration: 200, easing: PB.OUT });
+  const blob = await cam.snap(); const p = PB.add(blob);
+  await eject(p); busy = false;
+}
+async function fromFiles(camera) {
+  if (sent) reset();
+  const files = await PB.pick(camera); busy = true;
+  for (const f of files) { const p = PB.add(f); if (files.length > 3) { place(p); ui(); sfx('peg'); await wait(90); } else await eject(p); }
+  busy = false;
+}
+$('#shut').onclick = shoot;
+$('#gal').onclick = () => fromFiles(false);
+$('#flip').onclick = async () => { $('#flip svg').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(180deg)' }], { duration: 300, easing: PB.MOVE }); if (cam.live()) await cam.flip(); else { cam.facing = cam.facing === 'user' ? 'environment' : 'user'; await wake(); } };
+
+const viewer = PB.viewer(id => { pile.querySelector(`[data-id="${id}"]`)?.remove(); if (photos.length && !pile.children.length) photos.slice(-8).forEach(p => place(p)); ui(); });
+pile.onclick = () => viewer.open(photos.length - 1);
+
+$('#send').onclick = async () => {
+  if (busy || !photos.length) return; busy = true; const n = photos.length;
+  // tie the stack with the gold ribbon
+  const top = pile.lastElementChild, tr = PB.rect(top), pr = PB.rect(pile);
+  const tie = h(`<div class="tie"><i class="v"></i><i class="hz"></i><div class="b">${PB.bow}</div></div>`);
+  const w = parseFloat(pile.parentElement.style.getPropertyValue('--pw'));
+  Object.assign(tie.style, { left: (tr.left + tr.width / 2 - pr.left - w / 2) + 'px', top: (tr.top + tr.height / 2 - pr.top - w * .6) + 'px', width: w + 'px', height: w * 1.2 + 'px', transform: `rotate(${top.dataset.r}deg)` });
+  pile.append(tie);
+  const sending = PB.send($('#send'), n);
+  sfx('tie');
+  await $('.v', tie).animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: reduce ? 1 : 320, easing: PB.OUT, fill: 'forwards' }).finished;
+  await $('.hz', tie).animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: reduce ? 1 : 320, easing: PB.OUT, fill: 'forwards' }).finished;
+  sfx('pop'); $('.b', tie).animate([{ scale: 0 }, { scale: 1 }], { duration: reduce ? 1 : 420, easing: PB.OUT, fill: 'forwards' });
+  await sending;
+  sfx('sent'); buzz([10, 40, 10]);
+  await pile.animate([{ transform: 'none' }, { transform: 'translateY(-14px)', offset: .25 }, { transform: `translate(30px,${-innerHeight}px) rotate(10deg)` }], { duration: reduce ? 1 : 900, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }).finished;
+  pile.getAnimations().forEach(a => a.cancel()); pile.innerHTML = ''; photos.length = 0; sent = true;
+  const note = h(`<div class="note"><h2>Sent</h2><p>${PB.plural(n)} developing. See everyone’s on 23 December, 10 AM</p><p class="demo">Preview only, nothing was uploaded</p></div>`);
+  $('.table').append(note); note.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: PB.OUT });
+  $('#send').hidden = true; $('#hint').hidden = false; $('#hint').textContent = 'Keep shooting, the camera’s still on';
+  busy = false;
+};
+function reset() { sent = false; $('.table .note')?.remove(); $('#hint').textContent = 'Take as many as you like'; ui(); }
+ui();
+}
+</script>
+</body>
+</html>
