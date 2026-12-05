@@ -52,6 +52,13 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 .th.done .ok{transform:scale(1);opacity:1}
 .th.fail{outline:2px solid #e38c7a;outline-offset:-2px;cursor:pointer}
 .th.fail::after{content:"Tap to retry";position:absolute;inset:auto 0 0 0;padding:4px;background:rgba(21,29,45,.85);font-size:11px;text-align:center}
+.th .x{position:absolute;right:4px;top:4px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(21,29,45,.78);color:#f3ede1;display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .12s var(--out)}
+.th .x:active{transform:scale(.9)}
+.th.going .x,.th.done .x,.th.fail .x{display:none}
+.th:not(.going):not(.done):not(.fail) .bar{display:none}
+body.picking #camBtn{background:none;color:var(--paper);border:1px solid rgba(243,237,225,.38)}
+.send{width:100%;margin:16px 0 0;font-size:17px}
+.send[hidden]{display:none}
 .album{margin:56px 0 0}
 .album h2{margin:0;text-align:center;font:500 28px/1.15 var(--serif)}
 .album .sub{margin:6px 0 0;text-align:center;color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums}
@@ -87,13 +94,14 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
   <p class="lead">Take or upload as many as you like. They come straight to us.</p>
 
   <div class="acts">
-    <label class="cta" for="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>Take a photo</label>
+    <label class="cta" id="camBtn" for="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>Take a photo</label>
     <label class="btn2" for="pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l5-5 4 4 2.5-2.5L20 18"/></svg>Upload from gallery</label>
     <input type="file" id="cam" accept="image/*" capture="environment">
     <input type="file" id="pick" accept="image/*" multiple>
   </div>
   <p class="status" id="status" aria-live="polite"></p>
   <div class="tray" id="tray"></div>
+  <button class="cta send" id="send" type="button" hidden>Send photos</button>
 
   <section class="album" id="album">
     <h2 id="aTitle">The album</h2>
@@ -132,21 +140,41 @@ function shrink(file) {
     img.src = url;
   });
 }
+let staged = [];
+const sendBtn = $('#send');
+function plural(n) { return n + ' photo' + (n === 1 ? '' : 's'); }
+function refresh() {
+  const n = staged.length, busy = queue.length + active;
+  sendBtn.hidden = !n || busy > 0;
+  document.body.classList.toggle('picking', n > 0 && !busy);
+  sendBtn.textContent = 'Send ' + plural(n);
+  if (busy) say(`Sending <b>${busy}</b> photo${busy > 1 ? 's' : ''}…`);
+  else if (n) say('Tap ✕ to remove a photo, or add more');
+}
 function addFiles(files) {
+  if (!queue.length && !active) tray.querySelectorAll('.th.done').forEach(e => e.remove());
   [...files].filter(f => /^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name)).forEach(f => {
     const el = document.createElement('div'); el.className = 'th';
-    el.innerHTML = '<div class="bar"><i></i></div><div class="ok"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>';
+    el.innerHTML = '<div class="bar"><i></i></div><div class="ok"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><button class="x" type="button" aria-label="Remove photo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
     const im = document.createElement('img'); im.alt = ''; im.src = URL.createObjectURL(f); el.prepend(im);
-    tray.prepend(el); queue.push({ f, el });
+    const job = { f, el }; staged.push(job);
+    el.querySelector('.x').addEventListener('click', () => {
+      staged = staged.filter(j => j !== job);
+      el.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.9)' }], { duration: 160, easing: 'ease-in' }).onfinish = () => { el.remove(); URL.revokeObjectURL(im.src); };
+      refresh(); if (!staged.length && !queue.length && !active) say('');
+    });
+    tray.appendChild(el);
   });
-  pump(); count();
+  refresh();
 }
-function count() {
-  const left = queue.length + active;
-  if (left) say(`Sending <b>${left}</b> photo${left > 1 ? 's' : ''}…`);
-}
+sendBtn.addEventListener('click', () => {
+  if (!staged.length) return;
+  staged.forEach(j => { j.el.classList.add('going'); queue.push(j); }); staged = [];
+  pump(); refresh();
+});
+function count() { refresh(); }
 function pump() {
-  while (active < 2 && queue.length) { const job = queue.shift(); active++; send(job).finally(() => { active--; pump(); if (!queue.length && !active) say(`Thank you! <b>${sent}</b> photo${sent === 1 ? '' : 's'} sent`, true); else count(); }); }
+  while (active < 2 && queue.length) { const job = queue.shift(); active++; send(job).finally(() => { active--; pump(); if (!queue.length && !active) { say(`Thank you! <b>${sent}</b> photo${sent === 1 ? '' : 's'} sent`, true); sent = 0; sendBtn.hidden = !staged.length; } else count(); }); }
 }
 async function send(job) {
   const bar = job.el.querySelector('.bar i'); bar.style.width = '35%';
