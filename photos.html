@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta property="og:title" content="Share your photos with Shehab &amp; Amina">
+<meta property="og:description" content="Take or upload as many photos as you like. The album opens for everyone on 23 December at 10 AM.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shehabsalama3007.github.io/shehab-and-amina/photos.html">
+<meta property="og:image" content="https://shehabsalama3007.github.io/shehab-and-amina/og2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="theme-color" content="#151d2d">
+<title>Share your photos · Shehab &amp; Amina</title>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Pinyon+Script&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--night:#151d2d;--paper:#f3ede1;--ink:#2f3f56;--gold:#e2c27c;--muted:#c3cbd8;--line:rgba(243,237,225,.16);
+--out:cubic-bezier(.16,1,.3,1);--move:cubic-bezier(.77,0,.175,1);
+--serif:"Cormorant Garamond",Georgia,serif;--script:"Pinyon Script","Snell Roundhand",cursive;--sans:Jost,system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--night);color:var(--paper);font:400 16px/1.5 var(--sans);-webkit-text-size-adjust:100%}
+body{min-height:100svh;overflow-x:hidden}
+.flo{position:absolute;top:-30px;width:min(34vw,190px);opacity:.85;pointer-events:none;z-index:0;filter:saturate(.9)}
+.flo.l{left:-64px;transform:rotate(-12deg)}
+.flo.r{right:-64px;transform:scaleX(-1) rotate(-12deg)}
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 110px) 20px calc(env(safe-area-inset-bottom) + 48px)}
+.names{margin:0;text-align:center;font:400 46px/1 var(--script);color:#f8f2e6}
+.date{margin:10px 0 0;text-align:center;font:500 13px/1.4 var(--sans);color:var(--muted)}
+h1{margin:40px 0 8px;text-align:center;font:500 36px/1.1 var(--serif);text-wrap:balance}
+.lead{margin:0 auto;max-width:34ch;text-align:center;color:var(--muted);font-size:15px;text-wrap:balance}
+.acts{display:grid;gap:12px;margin:28px 0 0}
+.cta,.btn2{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:12px;font:500 17px/1 var(--sans);cursor:pointer;transition:transform .12s var(--out);user-select:none;-webkit-tap-highlight-color:transparent}
+.cta{background:var(--gold);color:#2a2414;border:0}
+.btn2{background:none;color:var(--paper);border:1px solid rgba(243,237,225,.38)}
+.cta:active,.btn2:active{transform:scale(.97)}
+.cta svg,.btn2 svg{width:22px;height:22px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.status{min-height:24px;margin:16px 0 0;text-align:center;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.status b{color:var(--paper);font-weight:500}
+.tray{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 0}
+.tray:empty{display:none}
+.th{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#222c40}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th .bar{position:absolute;left:6px;right:6px;bottom:6px;height:4px;border-radius:2px;background:rgba(0,0,0,.45);overflow:hidden}
+.th .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s linear}
+.th.done .bar{display:none}
+.th .ok{position:absolute;right:6px;top:6px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#2a2414;display:grid;place-items:center;transform:scale(.5);opacity:0;transition:transform .25s var(--out),opacity .2s}
+.th.done .ok{transform:scale(1);opacity:1}
+.th.fail{outline:2px solid #e38c7a;outline-offset:-2px;cursor:pointer}
+.th.fail::after{content:"Tap to retry";position:absolute;inset:auto 0 0 0;padding:4px;background:rgba(21,29,45,.85);font-size:11px;text-align:center}
+.album{margin:56px 0 0}
+.album h2{margin:0;text-align:center;font:500 28px/1.15 var(--serif)}
+.album .sub{margin:6px 0 0;text-align:center;color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums}
+.lock{margin:26px auto 0;position:relative;width:220px;height:170px}
+.lock .pol{position:absolute;left:50%;top:10px;width:120px;margin-left:-60px}
+.lock .pol:nth-child(1){transform:rotate(-9deg) translateX(-34px)}
+.lock .pol:nth-child(2){transform:rotate(7deg) translateX(34px)}
+.lock .pol:nth-child(3){transform:rotate(-1deg) translateY(6px)}
+.lock .pol .ph{background:#2a3550}
+.pol{background:#fbf8f1;padding:8px 8px 30px;border-radius:2px;box-shadow:0 10px 24px rgba(0,0,0,.35);transition:transform .25s var(--out)}
+.pol .ph{aspect-ratio:1;background:#d9d3c6 center/cover no-repeat;overflow:hidden}
+.pol .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 16px;margin:28px 4px 0}
+.grid .pol{cursor:pointer}
+.grid .pol:nth-child(4n+1){transform:rotate(-2deg)}
+.grid .pol:nth-child(4n+2){transform:rotate(1.6deg)}
+.grid .pol:nth-child(4n+3){transform:rotate(1deg)}
+.grid .pol:nth-child(4n){transform:rotate(-1.4deg)}
+.grid .pol:active{transform:scale(.97)}
+.view{position:fixed;inset:0;z-index:20;background:rgba(10,14,22,.94);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.view.on{display:flex}
+.view img{max-width:100%;max-height:74svh;border:10px solid #fbf8f1;border-bottom-width:40px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.view .row{display:flex;gap:12px;margin:22px 0 0}
+.view .row a,.view .row button{min-height:48px;padding:0 22px;font-size:16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<img class="flo l" src="fA.webp" alt="" aria-hidden="true"><img class="flo r" src="fA.webp" alt="" aria-hidden="true">
+<main>
+  <p class="names">Shehab &amp; Amina</p>
+  <p class="date">Tuesday 22 December 2026</p>
+
+  <h1>Share your photos</h1>
+  <p class="lead">Take or upload as many as you like. They come straight to us.</p>
+
+  <div class="acts">
+    <label class="cta" for="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>Take a photo</label>
+    <label class="btn2" for="pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l5-5 4 4 2.5-2.5L20 18"/></svg>Upload from gallery</label>
+    <input type="file" id="cam" accept="image/*" capture="environment">
+    <input type="file" id="pick" accept="image/*" multiple>
+  </div>
+  <p class="status" id="status" aria-live="polite"></p>
+  <div class="tray" id="tray"></div>
+
+  <section class="album" id="album">
+    <h2 id="aTitle">The album</h2>
+    <p class="sub" id="aSub">Opens for everyone on Wednesday 23 December at 10 AM</p>
+    <div class="lock" id="lock"><div class="pol"><div class="ph"></div></div><div class="pol"><div class="ph"></div></div><div class="pol"><div class="ph"></div></div></div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+<div class="view" id="view" role="dialog" aria-modal="true" aria-label="Photo">
+  <img id="vImg" alt="Guest photo" referrerpolicy="no-referrer">
+  <div class="row"><a class="cta" id="vSave" href="#" target="_blank" rel="noopener">Save</a><button class="btn2" id="vClose" type="button">Close</button></div>
+</div>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbz2d8O0U8eeb-QH15YrsPh-USc0GfxttsLcnEKDofVhATSFvpJnub5TIsibPHmn4NPJhA/exec';
+const REVEAL = new Date('2026-12-23T10:00:00+02:00');
+const KEY = new URLSearchParams(location.search).get('k') || '';
+const $ = s => document.querySelector(s);
+const tray = $('#tray'), status = $('#status');
+let sent = 0, active = 0; const queue = [];
+
+function say(html, pulse) {
+  status.innerHTML = html;
+  if (pulse && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    status.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }], { duration: 450, easing: 'ease-in-out' });
+}
+function shrink(file) {
+  return new Promise(res => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const max = 2200, k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      res({ data: c.toDataURL('image/jpeg', .86).split(',')[1], type: 'image/jpeg', thumb: c });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); const r = new FileReader(); r.onload = () => res({ data: String(r.result).split(',')[1], type: file.type || 'image/jpeg' }); r.readAsDataURL(file); };
+    img.src = url;
+  });
+}
+function addFiles(files) {
+  [...files].filter(f => /^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name)).forEach(f => {
+    const el = document.createElement('div'); el.className = 'th';
+    el.innerHTML = '<div class="bar"><i></i></div><div class="ok"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>';
+    const im = document.createElement('img'); im.alt = ''; im.src = URL.createObjectURL(f); el.prepend(im);
+    tray.prepend(el); queue.push({ f, el });
+  });
+  pump(); count();
+}
+function count() {
+  const left = queue.length + active;
+  if (left) say(`Sending <b>${left}</b> photo${left > 1 ? 's' : ''}…`);
+}
+function pump() {
+  while (active < 2 && queue.length) { const job = queue.shift(); active++; send(job).finally(() => { active--; pump(); if (!queue.length && !active) say(`Thank you! <b>${sent}</b> photo${sent === 1 ? '' : 's'} sent`, true); else count(); }); }
+}
+async function send(job) {
+  const bar = job.el.querySelector('.bar i'); bar.style.width = '35%';
+  try {
+    const p = await shrink(job.f); bar.style.width = '70%';
+    await fetch(API, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ data: p.data, type: p.type, name: 'guest-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.jpg' }) });
+    bar.style.width = '100%'; job.el.classList.add('done'); sent++;
+  } catch (e) {
+    job.el.classList.add('fail');
+    job.el.onclick = () => { job.el.classList.remove('fail'); job.el.onclick = null; queue.push(job); pump(); count(); };
+  }
+}
+$('#cam').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+$('#pick').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+
+function thumb(id, w) { return `https://drive.google.com/thumbnail?id=${id}&sz=w${w}`; }
+function openView(id) {
+  $('#vImg').src = thumb(id, 1600); $('#vSave').href = `https://drive.google.com/uc?export=download&id=${id}`;
+  $('#view').classList.add('on');
+}
+$('#vClose').addEventListener('click', () => $('#view').classList.remove('on'));
+$('#view').addEventListener('click', e => { if (e.target.id === 'view') $('#view').classList.remove('on'); });
+
+function untilText() {
+  const ms = REVEAL - Date.now(); if (ms <= 0) return '';
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5);
+  return d > 0 ? `Opens in ${d} day${d > 1 ? 's' : ''}, on Wednesday 23 December at 10 AM` : `Opens in ${h} hour${h === 1 ? '' : 's'}, at 10 AM`;
+}
+async function loadAlbum() {
+  const open = Date.now() >= REVEAL || KEY;
+  if (!open) { $('#aSub').textContent = untilText(); return; }
+  $('#lock').style.display = 'none'; $('#aSub').textContent = 'Loading photos…';
+  try {
+    const r = await fetch(API + '?action=list' + (KEY ? '&k=' + encodeURIComponent(KEY) : ''));
+    const j = await r.json();
+    if (j.locked) { $('#lock').style.display = ''; $('#aSub').textContent = untilText(); return; }
+    const g = $('#grid'); g.innerHTML = '';
+    (j.photos || []).slice().reverse().forEach((p, i) => {
+      const d = document.createElement('div'); d.className = 'pol'; d.innerHTML = `<div class="ph"><img loading="lazy" referrerpolicy="no-referrer" alt="Guest photo" src="${thumb(p.id, 600)}" onerror="this.onerror=null;this.src='https://lh3.googleusercontent.com/d/${p.id}=w600'"></div>`;
+      d.addEventListener('click', () => openView(p.id)); g.appendChild(d);
+      if (i < 8 && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.animate([{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }], { duration: 450, delay: i * 30, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+    });
+    const n = (j.photos || []).length;
+    $('#aSub').textContent = n ? `${n} photo${n > 1 ? 's' : ''} from the evening` : 'No photos yet';
+  } catch (e) { $('#aSub').textContent = 'Couldn’t load the album. Please try again'; }
+}
+loadAlbum();
+</script>
+</body>
+</html>
