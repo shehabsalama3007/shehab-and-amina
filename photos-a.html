@@ -34,6 +34,8 @@ button{touch-action:manipulation}
 .table{flex:1;position:relative;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;margin-bottom:calc(var(--camh) + 76px)}
 .picking .table{margin-bottom:calc(var(--dockh) + env(safe-area-inset-bottom))}
 .table::-webkit-scrollbar{display:none}
+.table{touch-action:none}
+.picking .table{touch-action:pan-y}
 .cap{margin:6px 0 0;text-align:center;font-size:14px;color:var(--muted);min-height:21px}
 .spread{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 16px;padding:12px 20px 20px;max-width:480px;margin:0 auto}
 .print{position:relative;border:0;background:none;padding:0;border-radius:2px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -80,7 +82,7 @@ button{touch-action:manipulation}
 .camicon:active svg{transform:scale(.97)}
 .cam{position:absolute;left:0;right:0;bottom:0;z-index:6;width:min(100%,440px);margin:0 auto;background:#efe7d6;border-radius:34px 34px 0 0;padding:28px 22px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -14px 36px rgba(4,7,14,.5);color:var(--ink);transform-origin:50% 50%}
 .cam::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--tex);opacity:.3;pointer-events:none}
-.picking .cam{visibility:hidden}
+.picking .cam{opacity:0;pointer-events:none}
 .slot{position:absolute;top:12px;left:50%;width:64%;translate:-50% 0;height:8px;border-radius:4px;background:#1b1f27;box-shadow:inset 0 2px 2px rgba(0,0,0,.6),0 1px 0 #fffaf0;z-index:1}
 .chute{position:absolute;left:50%;bottom:calc(100% - 16px);width:52%;translate:-50% 0;height:80svh;overflow:hidden;pointer-events:none;z-index:2;display:flex;align-items:flex-end;justify-content:center}
 .chute .pol{width:100%;flex:none}
@@ -176,44 +178,91 @@ function show(el, on) {
 }
 const setCamH = () => app.style.setProperty('--camh', $('#cam').offsetHeight + 'px');
 setCamH(); addEventListener('resize', setCamH); document.fonts && document.fonts.ready.then(setCamH);
-/* two modes: shooting (the big camera) and picking (the camera folds and flips into a small instant camera, centre stage) */
-let mode = 'shoot', want = 'shoot', moving = false;
-const P = 'perspective(1000px) ';
-const sides = () => [...$('#rm').children, ...$('#send').children];
-async function picking(on) {
-  want = on ? 'pick' : 'shoot';
-  if (on && !photos.length) want = 'shoot';
-  if (moving || mode === want) return;
-  moving = true;
-  const body = $('#cam'), icon = $('#mini svg'), lab = $('#mini span'), T = reduce ? 1 : 1;
-  if (want === 'pick') {
-    const a = body.getBoundingClientRect();
-    app.classList.add('picking'); body.style.visibility = 'visible';
-    [icon, lab, ...sides()].forEach(e => e.style.opacity = 0);
-    const b = icon.getBoundingClientRect(), s = b.width / a.width;
-    const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
-    sfx('tie');
-    await body.animate([{ transform: P + 'none' }, { transform: `${P}translate(${dx}px,${dy}px) scale(${s}) rotateY(90deg)` }], { duration: reduce ? 1 : 460, easing: PB.MOVE }).finished;
-    body.style.visibility = ''; icon.style.opacity = '';
-    sfx('pop');
-    await icon.animate([{ transform: P + 'rotateY(-90deg)' }, { transform: P + 'rotateY(0)' }], { duration: reduce ? 1 : 240, easing: PB.OUT }).finished;
-    [lab, ...sides()].forEach((e, i) => { e.style.opacity = ''; e.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: reduce ? 1 : 260, delay: reduce ? 0 : i * 40, easing: PB.OUT, fill: 'backwards' }); });
-  } else {
-    [lab, ...sides()].forEach(e => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduce ? 1 : 140, fill: 'forwards' }));
-    sfx('tie');
-    await icon.animate([{ transform: P + 'rotateY(0)' }, { transform: P + 'rotateY(90deg)' }], { duration: reduce ? 1 : 180, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }).finished;
-    const b = icon.getBoundingClientRect(), a = body.getBoundingClientRect(), s = (b.width || 118) / a.width;
-    const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
-    app.classList.remove('picking');
-    await body.animate([{ transform: `${P}translate(${dx}px,${dy}px) scale(${s}) rotateY(-90deg)` }, { transform: P + 'none' }], { duration: reduce ? 1 : 500, easing: PB.OUT }).finished;
-    [icon, lab, ...sides()].forEach(e => e.getAnimations().forEach(x => x.cancel()));
-  }
-  mode = want === 'pick' ? 'pick' : 'shoot'; moving = false;
-  if (want !== mode) picking(want === 'pick');
+/* two modes, joined by one continuous fold: 0 = the big camera, 1 = a small instant camera centre stage.
+   The fold follows the finger frame by frame (like a sheet), and on release it settles by distance and speed. */
+let mode = 'shoot', P = 0, G = null, raf = 0, tween = 0;
+const PERS = 'perspective(1000px) ', camBody = $('#cam'), icon = $('#mini svg'), iconLab = $('#mini span'), dock = $('#dock'), actRow = $('.act');
+const cl = x => x < 0 ? 0 : x > 1 ? 1 : x;
+const sideEls = () => [...$('#rm').children, ...$('#send').children];
+function bez(x1, y1, x2, y2) { const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by; const X = t => ((ax * t + bx) * t + cx) * t, Y = t => ((ay * t + by) * t + cy) * t, D = t => (3 * ax * t + 2 * bx) * t + cx; return x => { if (x <= 0) return 0; if (x >= 1) return 1; let t = x; for (let i = 0; i < 8; i++) { const d = D(t); if (Math.abs(d) < 1e-6) break; t -= (X(t) - x) / d; } return Y(t); }; }
+const EOUT = bez(.16, 1, .3, 1), ESHEET = bez(.32, .72, 0, 1);
+function geo() {
+  const t1 = camBody.style.transform, t2 = icon.style.transform; camBody.style.transform = 'none'; icon.style.transform = 'none';
+  const a = camBody.getBoundingClientRect(), b = icon.getBoundingClientRect(); camBody.style.transform = t1; icon.style.transform = t2;
+  return { dx: b.left + b.width / 2 - (a.left + a.width / 2), dy: b.top + b.height / 2 - (a.top + a.height / 2), s: b.width / a.width, D: Math.max(220, a.height * .62) };
 }
-// scrolling or touching anywhere among the photos folds the camera away
-['touchmove', 'wheel'].forEach(t => table.addEventListener(t, () => { if (photos.length && !busy) picking(true); }, { passive: true }));
-table.addEventListener('pointerdown', e => { if (photos.length && !busy && !e.target.closest('.print')) picking(true); }, { passive: true });
+addEventListener('resize', () => { G = null; });
+let lastSide = 0;
+function setP(p) {
+  p = cl(p); const prev = P; P = p; if (!G) G = geo();
+  const e = cl(p / .84), rc = 90 * cl((p - .72) / .14), ri = -90 + 90 * cl((p - .86) / .14), so = cl((p - .86) / .14);
+  camBody.style.transform = p ? `${PERS}translate(${(G.dx * e).toFixed(1)}px,${(G.dy * e).toFixed(1)}px) scale(${(1 + (G.s - 1) * e).toFixed(4)}) rotateY(${rc.toFixed(1)}deg)` : '';
+  camBody.style.opacity = p >= .86 ? 0 : (p > 0 ? 1 : ''); camBody.style.pointerEvents = p >= .86 ? 'none' : '';
+  dock.style.visibility = p > 0 ? 'visible' : '';
+  icon.style.opacity = p >= .86 ? 1 : 0; icon.style.transform = p < 1 ? `${PERS}rotateY(${ri.toFixed(1)}deg)` : '';
+  iconLab.style.opacity = so;
+  sideEls().forEach(el => { el.style.opacity = so; el.style.transform = so < 1 ? `translateY(${(10 * (1 - so)).toFixed(1)}px)` : ''; });
+  actRow.style.opacity = 1 - cl(p / .25); actRow.style.pointerEvents = p > .1 ? 'none' : '';
+  const side = p >= .86 ? 1 : 0; if (side !== lastSide) { sfx('pop'); buzz(5); lastSide = side; }
+}
+function commit(t) { mode = t ? 'pick' : 'shoot'; app.classList.toggle('picking', !!t); if (!t) { camBody.style.opacity = ''; camBody.style.pointerEvents = ''; dock.style.visibility = ''; } }
+// settle from wherever it is; interruptible by the next touch
+function animateTo(t, speed = 0) {
+  cancelAnimationFrame(tween);
+  if (t === 1 && !photos.length) t = 0;
+  if (t === 1 && mode === 'shoot') G = geo();
+  return new Promise(res => {
+    const p0 = P, dist = Math.abs(t - p0);
+    if (reduce || dist < .001) { setP(t); commit(t); return res(); }
+    const dur = Math.max(200, Math.min(560, (speed ? 900 / (1 + Math.abs(speed) * 2.2) : 560) * dist + 120)), st = performance.now(), ease = speed ? EOUT : ESHEET;
+    const step = now => { const k = cl((now - st) / dur); setP(p0 + (t - p0) * ease(k)); if (k < 1) tween = requestAnimationFrame(step); else { commit(t); res(); } };
+    tween = requestAnimationFrame(step);
+  });
+}
+const picking = on => animateTo(on ? 1 : 0);
+
+/* ---------- the finger drives the fold ---------- */
+{
+  let g = null;
+  const at = e => e.touches[0].clientY;
+  table.addEventListener('touchstart', e => {
+    if (!photos.length || busy || e.touches.length > 1) { g = null; return; }
+    cancelAnimationFrame(tween);
+    const y = at(e); g = { y0: y, last: y, p0: P, st0: table.scrollTop, hist: [[performance.now(), y]], on: false, pull: P === 1 && table.scrollTop <= 0 };
+  }, { passive: true });
+  table.addEventListener('touchmove', e => {
+    if (!g) return; const y = at(e), dy = y - g.y0; g.hist.push([performance.now(), y]); if (g.hist.length > 6) g.hist.shift();
+    if (g.pull && dy > 0 && e.cancelable) e.preventDefault();   // claim the pull before the page's own bounce does
+    if (!g.on && Math.abs(dy) < 6) return;
+    if (g.p0 < 1 || (g.pull && dy > 0)) {
+      g.on = true; if (e.cancelable) e.preventDefault();
+      const p = g.p0 - dy / G_D();
+      setP(p);
+      // past the fold, the rest of the swipe scrolls the photos
+      if (p > 1) table.scrollTop = g.st0 + (-(dy) - (1 - g.p0) * G_D());
+    }
+  }, { passive: false });
+  const end = () => {
+    if (!g) return; const h = g.hist, on = g.on; g = null; if (!on) { if (P > 0 && P < 1) animateTo(P > .5 ? 1 : 0); return; }
+    const a = h[0], b = h[h.length - 1], v = (b[1] - a[1]) / Math.max(16, b[0] - a[0]); // px per ms, + is finger moving down
+    const target = v < -.35 ? 1 : v > .35 ? 0 : (P > .5 ? 1 : 0);
+    animateTo(target, v).then(() => { if (target === 1 && v < -.5 && table.scrollHeight > table.clientHeight) table.scrollBy({ top: Math.min(400, -v * 260), behavior: 'smooth' }); });
+  };
+  table.addEventListener('touchend', end); table.addEventListener('touchcancel', end);
+  function G_D() { if (!G) G = geo(); return G.D; }
+  // mouse wheel and trackpad do the same, then settle when they stop
+  let wt = 0;
+  table.addEventListener('wheel', e => {
+    if (!photos.length || busy) return;
+    const pull = mode === 'pick' && table.scrollTop <= 0 && e.deltaY < 0;
+    if (mode === 'shoot' || (P > 0 && P < 1) || pull) {
+      e.preventDefault(); cancelAnimationFrame(tween);
+      setP(P + e.deltaY / G_D());
+      clearTimeout(wt); wt = setTimeout(() => animateTo(P > .5 ? 1 : 0), 140);
+    }
+  }, { passive: false });
+}
+table.addEventListener('click', e => { if (photos.length && !busy && !e.target.closest('.print') && mode === 'shoot') picking(true); });
 $('#mini').onclick = async () => { await picking(false); if (!cam.live()) await wake(); };
 $('#review').onclick = () => picking(true);
 let busy = false, flash = '', sendingNow = false;
@@ -236,7 +285,7 @@ function card(p) {
   b.dataset.id = p.id; b.style.rotate = (rnd() * 7 - 3.5).toFixed(1) + 'deg';
   b.setAttribute('aria-label', `Photo ${photos.indexOf(p) + 1}`);
   b.append(PB.polaroid(p.url, p.born));
-  b.onclick = () => { toggle(p, b); if (mode === 'shoot') setTimeout(() => picking(true), 180); };
+  b.onclick = () => { toggle(p, b); if (mode === 'shoot' && P === 0) setTimeout(() => picking(true), 180); };
   return b;
 }
 function toggle(p, b) {
