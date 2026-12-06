@@ -17,14 +17,21 @@
 .table::-webkit-scrollbar{display:none}
 .cap{margin:6px 0 0;text-align:center;font-size:14px;color:var(--muted);min-height:21px}
 .spread{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 16px;padding:12px 20px 20px;max-width:480px;margin:0 auto}
-.print{position:relative;border:0;background:none;padding:0;border-radius:2px}
-.print .pol{transition:transform .25s var(--out),opacity .25s,filter .25s}
-.print.off .pol{transform:scale(.88);opacity:.45;filter:grayscale(.7)}
-.tick{position:absolute;right:-8px;top:-8px;z-index:3;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--ongold);display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.45);transition:background .2s,box-shadow .2s}
-.tick svg{width:16px;height:16px;transition:transform .15s var(--out),opacity .12s}
-.print.off .tick{background:rgba(21,29,45,.6);box-shadow:inset 0 0 0 2px #f3ede1}
-.print.off .tick svg{opacity:0;transform:scale(.5)}
+.print{position:relative;border:0;background:none;padding:0;border-radius:2px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.print .pol{will-change:transform;transition:transform .2s var(--out),opacity .2s var(--out)}
+.print:active .pol{transform:scale(.97);transition-duration:.12s}
+.print.off .pol{transform:scale(.9);opacity:.42}
+.print.off:active .pol{transform:scale(.87)}
+.tick{position:absolute;right:-8px;top:-8px;z-index:3;width:28px;height:28px;pointer-events:none}
+.tick i{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;transition:transform .12s var(--out),opacity .12s,filter .12s}
+.tick .y{background:var(--gold);color:var(--ongold);box-shadow:0 1px 4px rgba(0,0,0,.45);transition-delay:.09s}
+.tick .n{background:rgba(21,29,45,.6);box-shadow:inset 0 0 0 2px #f3ede1;opacity:0;transform:scale(.5);filter:blur(2px)}
+.print.off .tick .y{opacity:0;transform:scale(.5);filter:blur(2px);transition-delay:0s}
+.print.off .tick .n{opacity:1;transform:none;filter:none;transition-delay:.09s}
+.tick svg{width:16px;height:16px}
 .print:focus-visible{outline:2px solid var(--gold);outline-offset:6px}
+.bundle{position:fixed;z-index:80;pointer-events:none}
+.bundle>.pol{position:absolute;left:0;top:0;width:100%}
 .empty{position:absolute;inset:0;display:grid;place-content:center;margin:0;text-align:center;font:500 24px/1.2 var(--serif);color:#aab4c4;pointer-events:none}
 /* shooting: one line above the camera */
 .act{position:absolute;left:0;right:0;bottom:var(--camh);z-index:5;height:76px;display:flex;align-items:center;justify-content:center;padding:0 16px;transition:opacity .2s}
@@ -33,21 +40,26 @@
 /* picking: the camera folds into a small instant camera, centre stage, with Remove and Send either side */
 .dock{position:absolute;left:0;right:0;bottom:0;z-index:7;height:calc(var(--dockh) + env(safe-area-inset-bottom));padding:0 20px env(safe-area-inset-bottom);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;max-width:480px;margin:0 auto;visibility:hidden}
 .picking .dock{visibility:visible}
-.dk{border:0;background:none;color:var(--paper);display:grid;justify-items:center;gap:8px;min-width:80px;padding:6px 4px;font:500 14px/1.1 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
-.dk>i{position:relative;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:#2a3346;box-shadow:inset 0 0 0 1px rgba(244,239,228,.18);transition:transform .14s var(--out),background .2s}
+.dk{border:0;background:none;color:var(--paper);display:grid;justify-items:center;gap:8px;width:96px;padding:6px 0;-webkit-tap-highlight-color:transparent;font:500 14px/1.1 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dk>i{position:relative;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:#2a3346;box-shadow:inset 0 0 0 1px rgba(244,239,228,.18);transition:transform .12s var(--out),background-color .2s var(--out)}
+.dk>span{display:block;width:100%;text-align:center}
+.dk>i>svg:not(.ring){grid-area:1/1;transition:transform .12s var(--out),opacity .12s,filter .12s}
 .dk svg{width:24px;height:24px}
-.dk:active>i{transform:scale(.92)}
+.dk:active>i{transform:scale(.97)}
 .dk.gold>i{background:var(--gold);color:var(--ongold);box-shadow:0 6px 16px rgba(226,194,124,.25)}
 .dk .ring{position:absolute;inset:-5px;width:auto;height:auto;transform:rotate(-90deg);pointer-events:none}
 .dk .ring circle{fill:none;stroke:#f6e3ad;stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .3s var(--out)}
 #rm{justify-self:start}#send{justify-self:end}
-#rm.gone{visibility:hidden}
-#send.gold .all,#send:not(.gold) .up{display:none}
+#rm{transition:opacity .18s var(--out),transform .18s var(--out)}
+#rm.gone{opacity:0;transform:scale(.85);pointer-events:none;transition-duration:.14s}
+#send.gold .all,#send:not(.gold) .up{opacity:0;transform:scale(.5);filter:blur(2px)}
+#send.gold .up,#send:not(.gold) .all{transition-delay:.09s}
+#send.busy>i{transform:none}
 .camicon{justify-self:center;border:0;background:none;padding:0;display:grid;justify-items:center;gap:6px;color:var(--paper);font:500 14px/1.1 var(--sans)}
 .camicon svg{display:block;width:118px;height:auto;filter:drop-shadow(0 10px 18px rgba(4,7,14,.55));transition:transform .14s var(--out)}
-.camicon:active svg{transform:scale(.94)}
+.camicon:active svg{transform:scale(.97)}
 .cam{position:absolute;left:0;right:0;bottom:0;z-index:6;width:min(100%,440px);margin:0 auto;background:#efe7d6;border-radius:34px 34px 0 0;padding:28px 22px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -14px 36px rgba(4,7,14,.5);color:var(--ink);transform-origin:50% 50%}
-.cam::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--tex);opacity:.45;mix-blend-mode:multiply;pointer-events:none}
+.cam::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--tex);opacity:.3;pointer-events:none}
 .picking .cam{visibility:hidden}
 .slot{position:absolute;top:12px;left:50%;width:64%;translate:-50% 0;height:8px;border-radius:4px;background:#1b1f27;box-shadow:inset 0 2px 2px rgba(0,0,0,.6),0 1px 0 #fffaf0;z-index:1}
 .chute{position:absolute;left:50%;bottom:calc(100% - 16px);width:52%;translate:-50% 0;height:80svh;overflow:hidden;pointer-events:none;z-index:2;display:flex;align-items:flex-end;justify-content:center}
@@ -69,7 +81,7 @@
 .key i{width:44px;height:44px;border-radius:50%;background:#e1d6c1;display:grid;place-items:center}
 .key svg{width:22px;height:22px}
 .key:active{transform:scale(.94)}
-.tie{position:fixed;pointer-events:none;z-index:80}
+.tie{position:absolute;inset:0;pointer-events:none;z-index:2}
 .tie i{position:absolute;background:#e2c27c;box-shadow:inset 0 0 0 1px #b8974c}
 .tie .v{left:50%;top:-4%;bottom:-4%;width:12px;margin-left:-6px;clip-path:inset(0 0 100% 0)}
 .tie .hz{top:44%;left:-4%;right:-4%;height:12px;margin-top:-6px;clip-path:inset(0 100% 0 0)}
@@ -130,7 +142,7 @@ setCamH(); addEventListener('resize', setCamH); document.fonts && document.fonts
 /* two modes: shooting (the big camera) and picking (the camera folds and flips into a small instant camera, centre stage) */
 let mode = 'shoot', want = 'shoot', moving = false;
 const P = 'perspective(1000px) ';
-const sides = () => [$('#rm'), $('#send')];
+const sides = () => [...$('#rm').children, ...$('#send').children];
 async function picking(on) {
   want = on ? 'pick' : 'shoot';
   if (on && !photos.length) want = 'shoot';
@@ -163,7 +175,8 @@ async function picking(on) {
   if (want !== mode) picking(want === 'pick');
 }
 // scrolling or touching anywhere among the photos folds the camera away
-['touchmove', 'wheel', 'pointerdown'].forEach(t => table.addEventListener(t, () => { if (photos.length && !busy) picking(true); }, { passive: true }));
+['touchmove', 'wheel'].forEach(t => table.addEventListener(t, () => { if (photos.length && !busy) picking(true); }, { passive: true }));
+table.addEventListener('pointerdown', e => { if (photos.length && !busy && !e.target.closest('.print')) picking(true); }, { passive: true });
 $('#mini').onclick = async () => { await picking(false); if (!cam.live()) await wake(); };
 $('#review').onclick = () => picking(true);
 let busy = false, flash = '', sendingNow = false;
@@ -177,31 +190,37 @@ function ui() {
   $('#cap').hidden = !n; $('#cap').textContent = flash || (off ? `${k} of ${n} picked` : 'Tap a photo to leave it out');
   $('#hint').hidden = !!n; $('#review').hidden = !n; $('#review span').textContent = `Review ${PB.plural(n)}`;
   $('#rm').classList.toggle('gone', !off); $('#rm span').textContent = off === n ? 'Remove all' : `Remove ${off}`;
-  if (!sendingNow) { $('#send').classList.toggle('gold', !!k); $('#send span').textContent = k ? `Send ${k}` : 'Select all'; $('#send .ring circle').style.strokeDashoffset = 1; }
+  if (!sendingNow) { $('#send').classList.toggle('gold', !!k); $('#send span').textContent = k ? `Send ${k}` : 'Select all'; }
   if (!n) picking(false);
 }
 function card(p) {
-  const rnd = R(p.id * 31 + 3), b = h(`<button class="print" aria-pressed="true"><span class="tick" aria-hidden="true">${CHECK}</span></button>`);
+  const rnd = R(p.id * 31 + 3), b = h(`<button class="print" aria-pressed="true"><span class="tick" aria-hidden="true"><i class="n"></i><i class="y">${CHECK}</i></span></button>`);
   b.dataset.id = p.id; b.style.rotate = (rnd() * 7 - 3.5).toFixed(1) + 'deg';
   b.setAttribute('aria-label', `Photo ${photos.indexOf(p) + 1}`);
   b.append(PB.polaroid(p.url, p.born));
-  b.onclick = () => toggle(p, b);
+  b.onclick = () => { toggle(p, b); if (mode === 'shoot') setTimeout(() => picking(true), 180); };
   return b;
 }
 function toggle(p, b) {
   if (busy) return;
   p.off = !p.off; b.classList.toggle('off', p.off); b.setAttribute('aria-pressed', String(!p.off));
   sfx('peg'); buzz(6); flash = '';
-  if (!p.off) $('.tick', b).animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 240, easing: PB.OUT });
   ui();
 }
 function selectAll() { photos.forEach(p => p.off = false); spread.querySelectorAll('.print').forEach(b => { b.classList.remove('off'); b.setAttribute('aria-pressed', 'true'); }); sfx('peg'); buzz(6); ui(); }
+// the rest of the table glides into the gaps (FLIP), never jumps
+function settle(mutate) {
+  const before = new Map([...spread.children].map(b => [b, b.getBoundingClientRect()]));
+  mutate();
+  [...spread.children].forEach(b => { const r0 = before.get(b); if (!r0) return; const r1 = b.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top;
+    if (Math.abs(dx) + Math.abs(dy) > .5) b.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: reduce ? 1 : 340, easing: PB.MOVE }); });
+}
 $('#rm').onclick = async () => {
   if (busy || $('#rm').classList.contains('gone')) return; busy = true; sfx('pop'); buzz(10);
-  const gone = photos.filter(p => p.off);
-  await Promise.all(gone.map((p, i) => { const b = spread.querySelector(`[data-id="${p.id}"]`);
-    return b.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(30px) rotate(10deg) scale(.5)', opacity: 0 }], { duration: reduce ? 1 : 260, delay: reduce ? 0 : Math.min(i, 8) * 30, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }).finished.then(() => b.remove()); }));
-  gone.forEach(p => PB.remove(p.id)); busy = false; ui();
+  const gone = photos.filter(p => p.off), els = gone.map(p => spread.querySelector(`[data-id="${p.id}"]`));
+  await Promise.all(els.map((b, i) => b.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(24px) scale(.6)', opacity: 0 }], { duration: reduce ? 1 : 200, delay: reduce ? 0 : Math.min(i, 8) * 30, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }).finished));
+  settle(() => { els.forEach(b => b.remove()); gone.forEach(p => PB.remove(p.id)); });
+  busy = false; ui();
 };
 
 /* ---------- the camera ---------- */
@@ -270,36 +289,45 @@ async function upload(p) {
 }
 $('#send').onclick = async () => {
   if (busy) return; if (!picked().length) return selectAll();
-  const batch = picked();
-  busy = true; sendingNow = true; buzz(10);
-  const sendBtn = $('#send'), n = batch.length, tr = table.getBoundingClientRect(), tb = { left: tr.left, top: tr.top, width: tr.width, height: $('#dock').getBoundingClientRect().top - tr.top };
-  // 1. the picked prints slide together into one stack
-  const w = Math.min(tb.width * .46, 190, tb.height * .62), pile = { left: tb.left + tb.width / 2 - w / 2, top: tb.top + Math.max(8, (tb.height - w * 1.21) / 2), width: w, height: w * 1.21 };
-  const clones = batch.map((p, i) => { const b = spread.querySelector(`[data-id="${p.id}"]`), pol = $('.pol', b), a = PB.rect(pol), c = PB.polaroid(p.url, p.born); document.body.append(c); b.style.visibility = 'hidden';
-    const r = (i % 2 ? 1 : -1) * (2 + (i * 7) % 6); return { p, b, c, a, r, go: PB.fly(c, a, pile, { dur: 520, lift: 30, r0: parseFloat(b.style.rotate), r1: i === n - 1 ? 0 : r }) }; });
-  sfx('whir');
-  // 2. send them, two at a time
+  const batch = picked(), btn = $('#send'), n = batch.length;
+  busy = true; sendingNow = true; buzz(10); btn.classList.add('busy');
+  const ring = $('.ring circle', btn), lab = $('span', btn);
+  lab.textContent = `0 of ${n}`; ring.style.strokeDashoffset = 1;
+  // where the stack sits: the middle of the visible table
+  const tr = table.getBoundingClientRect(), H = $('#dock').getBoundingClientRect().top - tr.top;
+  const w = Math.min(tr.width * .46, 190, H * .62), pile = { left: tr.left + tr.width / 2 - w / 2, top: tr.top + Math.max(8, (H - w * 1.21) / 2), width: w, height: w * 1.21 };
+  const bundle = h('<div class="bundle"></div>'); Object.assign(bundle.style, { left: pile.left + 'px', top: pile.top + 'px', width: pile.width + 'px', height: pile.height + 'px' }); document.body.append(bundle);
+  // uploads start at once, two at a time
   let done = 0; const ok = new Set(), queue = batch.slice();
-  $('span', sendBtn).textContent = `Sending 0 of ${n}`;
-  const worker = async () => { while (queue.length) { const p = queue.shift(); if (await upload(p)) ok.add(p.id); done++; $('span', sendBtn).textContent = `Sending ${done} of ${n}`; $('.ring circle', sendBtn).style.strokeDashoffset = 1 - done / n; } };
-  await Promise.all([...clones.map(c => c.go), worker(), worker()]);
-  const sent = clones.filter(c => ok.has(c.p.id)), failed = clones.filter(c => !ok.has(c.p.id));
-  // 3. failures go back to the table
-  await Promise.all(failed.map(c => { c.c.getAnimations().forEach(a => a.cancel()); return PB.fly(c.c, pile, c.a, { dur: 420, lift: 20, r1: parseFloat(c.b.style.rotate) }).then(() => { c.c.remove(); c.b.style.visibility = ''; }); }));
+  const worker = async () => { while (queue.length) { const p = queue.shift(); if (await upload(p)) ok.add(p.id); done++; lab.textContent = `${done} of ${n}`; ring.style.strokeDashoffset = 1 - done / n; } };
+  const uploading = Promise.all([worker(), worker()]);
+  // 1. the picked prints glide together into one stack (30 ms stagger, last one on top, straight)
+  // the real prints travel (no copies, so nothing has to be decoded again mid-motion)
+  const items = batch.map((p, i) => { const b = spread.querySelector(`[data-id="${p.id}"]`), c = $('.pol', b); return { p, b, c, a: PB.rect(c), r: i === n - 1 ? 0 : (i % 2 ? 1 : -1) * (2 + (i * 7) % 5) }; });
+  items.forEach(it => { it.b.style.visibility = 'hidden'; it.c.style.visibility = 'visible'; it.c.style.transition = 'none'; document.body.append(it.c); });
+  sfx('whir');
+  await Promise.all(items.map((it, i) => PB.fly(it.c, it.a, pile, { dur: 480, lift: 26, r0: parseFloat(it.b.style.rotate), r1: it.r, delay: Math.min(i, 8) * 30 })));
+  // hand them to one bundle so everything after moves as a single piece
+  items.forEach(it => { it.c.getAnimations().forEach(x => x.cancel()); it.c.style.cssText = `transform:rotate(${it.r}deg);transition:none`; bundle.append(it.c); });
+  // 2. the gold ribbon ties them while they send
+  const tie = h(`<div class="tie"><i class="v"></i><i class="hz"></i><div class="b">${PB.bow}</div></div>`); bundle.append(tie);
+  sfx('tie');
+  await $('.v', tie).animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: reduce ? 1 : 280, easing: PB.OUT, fill: 'forwards' }).finished;
+  await $('.hz', tie).animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: reduce ? 1 : 280, easing: PB.OUT, fill: 'forwards' }).finished;
+  sfx('pop'); await $('.b', tie).animate([{ scale: 0 }, { scale: 1 }], { duration: reduce ? 1 : 400, easing: PB.OUT, fill: 'forwards' }).finished;
+  await uploading;
+  const sent = items.filter(it => ok.has(it.p.id)), failed = items.filter(it => !ok.has(it.p.id));
+  // 3. anything that failed slides back to its place on the table
+  await Promise.all(failed.map(it => { const r = PB.rect(it.c); document.body.append(it.c); it.c.style.cssText = ''; const home = PB.rect(it.b); return PB.fly(it.c, r, { left: home.left, top: home.top, width: home.width, height: home.height }, { dur: 380, lift: 16, r0: it.r, r1: parseFloat(it.b.style.rotate) }).then(() => { it.c.getAnimations().forEach(x => x.cancel()); it.c.style.cssText = ''; it.b.append(it.c); it.b.style.visibility = ''; }); }));
   if (sent.length) {
-    // 4. tie the stack with the gold ribbon, then off it goes
-    const tie = h(`<div class="tie"><i class="v"></i><i class="hz"></i><div class="b">${PB.bow}</div></div>`);
-    Object.assign(tie.style, { left: pile.left + 'px', top: pile.top + 'px', width: pile.width + 'px', height: pile.height + 'px' }); document.body.append(tie);
-    sfx('tie');
-    await $('.v', tie).animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: reduce ? 1 : 300, easing: PB.OUT, fill: 'forwards' }).finished;
-    await $('.hz', tie).animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: reduce ? 1 : 300, easing: PB.OUT, fill: 'forwards' }).finished;
-    sfx('pop'); await $('.b', tie).animate([{ scale: 0 }, { scale: 1 }], { duration: reduce ? 1 : 420, easing: PB.OUT, fill: 'forwards' }).finished;
+    // 4. one pulse, then the bundle lifts off
     sfx('sent'); buzz([10, 40, 10]);
-    const away = [{ transform: 'none' }, { transform: 'translateY(-14px)', offset: .25 }, { transform: `translate(30px,${-innerHeight}px) rotate(10deg)` }], opt = { duration: reduce ? 1 : 900, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' };
-    await Promise.all([tie, ...sent.map(c => c.c)].map(el => { const t = el.style.transform; return el.animate(away.map(k => ({ transform: (el === tie ? '' : getComputedStyle(el).transform.replace('none', '')) + ' ' + k.transform })), opt).finished; }));
-    tie.remove(); sent.forEach(c => { c.c.remove(); c.b.remove(); PB.remove(c.p.id); });
+    await bundle.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }], { duration: reduce ? 1 : 300, easing: 'ease-in-out' }).finished;
+    await bundle.animate([{ transform: 'none' }, { transform: `translate(24px,${-(pile.top + pile.height + 40)}px) rotate(8deg)` }], { duration: reduce ? 1 : 620, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }).finished;
+    settle(() => { sent.forEach(it => { it.b.remove(); PB.remove(it.p.id); }); });
   }
-  busy = false; sendingNow = false;
+  bundle.remove();
+  busy = false; sendingNow = false; btn.classList.remove('busy'); ring.style.strokeDashoffset = 1;
   if (failed.length) {
     flash = `${failed.length} didn’t send. Check your connection and tap Send`; buzz(30);
     table.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 260 });
@@ -307,9 +335,9 @@ $('#send').onclick = async () => {
   else {
     const note = h(`<div class="note"><h2>Sent</h2><p>${PB.plural(sent.length)} on their way. See everyone’s on 23 December, 10 AM</p>${LIVE ? '' : '<p class="demo">Preview only, nothing was uploaded</p>'}</div>`);
     table.append(note); note.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: PB.OUT });
+    $('#hint').textContent = 'Keep shooting, the camera’s still on';
   }
   ui();
-  if (!photos.length && !failed.length) { $('#hint').textContent = 'Keep shooting, the camera’s still on'; }
 };
 ui();
 }

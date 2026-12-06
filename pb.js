@@ -73,9 +73,9 @@ const PB = (() => {
   const remove = id => { const i = photos.findIndex(p => p.id === id); if (i > -1) photos.splice(i, 1); };
   // dev: a born time keeps the developing going across copies of the same photo
   const polaroid = (url, born) => {
-    const e = born ? performance.now() - born : 1e9, dev = e < 3400;
-    const el = h(`<div class="pol${dev ? ' dev' : ''}"><div class="in"><div class="win"><img src="${url}" alt=""><div class="film"></div></div><div class="chin" aria-hidden="true"><span class="nm">Shehab &amp; Amina</span><span class="dt">22.12.26</span></div></div></div>`);
-    if (dev) { $('img', el).style.animationDelay = -e + 'ms'; $('.film', el).style.animationDelay = (200 - e) + 'ms'; }
+    const e = born ? performance.now() - born : 1e9, dev = e < 3700;
+    const el = h(`<div class="pol${dev ? ' dev' : ''}"><div class="in"><div class="win"><img src="${url}" alt=""><div class="tint"></div><div class="film"></div></div><div class="chin" aria-hidden="true"><span class="nm">Shehab &amp; Amina</span><span class="dt">22.12.26</span></div></div></div>`);
+    if (dev) { $('.tint', el).style.animationDelay = -e + 'ms'; $('.film', el).style.animationDelay = (150 - e) + 'ms'; setTimeout(() => el.classList.remove('dev'), 3700 - e); }
     return el;
   };
 
@@ -124,7 +124,7 @@ const PB = (() => {
     Object.assign(node.style, { position: 'fixed', left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', margin: 0, zIndex: 70, transformOrigin: '50% 50%', pointerEvents: 'none' });
     const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2), fr = [];
     for (let i = 0; i <= 12; i++) { const t = i / 12; fr.push({ transform: `translate(${(dx * t).toFixed(1)}px,${(dy * t - lift * 4 * t * (1 - t)).toFixed(1)}px) rotate(${(r0 + (r1 - r0) * t).toFixed(2)}deg) scale(${(1 + (s1 - 1) * t).toFixed(3)})`, opacity: o.fade && t > .7 ? 1 - (t - .7) / .3 : 1 }); }
-    return node.animate(fr, { duration: dur, easing: o.ease || MOVE, fill: 'forwards' }).finished;
+    return node.animate(fr, { duration: dur, delay: reduce ? 0 : (o.delay || 0), easing: o.ease || MOVE, fill: 'forwards' }).finished;
   }
   const rect = el => { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; };
 
