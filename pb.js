@@ -91,21 +91,23 @@ const PB = (() => {
 
   /* ---------- live camera ---------- */
   const cam = {
-    stream: null, facing: 'environment', video: null,
+    stream: null, facing: 'environment', video: null, zoom: 1,
+    look() { if (this.video) this.video.style.transform = (this.facing === 'user' ? 'scaleX(-1) ' : '') + `scale(${this.zoom})`; },
+    setZoom(z) { this.zoom = Math.min(4, Math.max(1, z)); this.look(); return this.zoom; },
     async start(video) {
       this.video = video || this.video; this.stop();
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
       try {
         this.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: this.facing, width: { ideal: 1920 }, height: { ideal: 1440 } } });
         const v = this.video; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.srcObject = this.stream; await v.play();
-        v.style.transform = this.facing === 'user' ? 'scaleX(-1)' : ''; return true;
+        this.look(); return true;
       } catch (e) { this.stream = null; return false; }
     },
     flip() { this.facing = this.facing === 'user' ? 'environment' : 'user'; return this.start(); },
     stop() { if (this.stream) this.stream.getTracks().forEach(t => t.stop()); this.stream = null; },
     live() { return !!(this.stream && this.video && this.video.videoWidth); },
     snap() {
-      const v = this.video, w = v.videoWidth, hh = v.videoHeight, s = Math.min(w, hh), o = Math.min(s, 1400);
+      const v = this.video, w = v.videoWidth, hh = v.videoHeight, s = Math.min(w, hh) / this.zoom, o = Math.min(Math.round(s), 1400);
       const c = document.createElement('canvas'); c.width = c.height = o; const g = c.getContext('2d');
       if (this.facing === 'user') { g.translate(o, 0); g.scale(-1, 1); }
       g.drawImage(v, (w - s) / 2, (hh - s) / 2, s, s, 0, 0, o, o);

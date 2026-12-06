@@ -11,7 +11,9 @@
 <style>
 /* the garden camera: the phone is an ivory instant camera; prints land on the table, all picked to send; tap one to leave it out */
 .garden .far{display:none}.garden .moon{right:auto;left:7%;top:calc(env(safe-area-inset-top) + 20px)}.garden .hedge{bottom:47%;height:15%}.garden .ground{height:48%}
-.table{flex:1;position:relative;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.app{--camh:420px}
+.table{flex:1;position:relative;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;margin-bottom:calc(var(--camh) + 76px)}
+.picking .table{margin-bottom:calc(84px + env(safe-area-inset-bottom))}
 .table::-webkit-scrollbar{display:none}
 .cap{margin:6px 0 0;text-align:center;font-size:14px;color:var(--muted);min-height:21px}
 .spread{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 16px;padding:12px 20px 20px;max-width:480px;margin:0 auto}
@@ -24,22 +26,36 @@
 .print.off .tick svg{opacity:0;transform:scale(.5)}
 .print:focus-visible{outline:2px solid var(--gold);outline-offset:6px}
 .empty{position:absolute;inset:0;display:grid;place-content:center;margin:0;text-align:center;font:500 24px/1.2 var(--serif);color:#aab4c4;pointer-events:none}
-.act{flex:none;height:76px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px}
+.act{position:absolute;left:0;right:0;bottom:var(--camh);z-index:5;height:76px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;transition:transform .32s var(--sheet)}
+.picking .act{transform:translateY(calc(var(--camh) - env(safe-area-inset-bottom) - 4px));transition-duration:.4s}
+.picking .act::before{content:"";position:absolute;inset:-14px 0 calc(-4px - env(safe-area-inset-bottom));background:#151d2d;opacity:.92;z-index:-1}
+.mini{position:relative;flex:none;width:54px;height:54px;margin-right:auto;border:0;border-radius:16px;background:#efe7d6;padding:0;display:none;place-items:center;box-shadow:0 4px 12px rgba(4,7,14,.45);transition:transform .12s var(--out)}
+.mini::before{content:"";width:24px;height:24px;border-radius:6px;background:#20242c;margin-top:-10px}
+.mini::after{content:"";position:absolute;left:50%;bottom:7px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#f6efe0;box-shadow:0 0 0 2.5px var(--rim)}
+.mini:active{transform:scale(.94)}
+.picking .mini{display:grid;animation:mini .32s var(--out) .06s both}
+@keyframes mini{from{transform:scale(.4) translateY(20px);opacity:0}}
+.picking .act .link:first-of-type{margin-left:0}
 .act p{margin:0;font-size:15px;color:var(--muted)}
-.cam{position:relative;flex:none;width:min(100%,440px);margin:0 auto;background:#efe7d6;border-radius:34px 34px 0 0;padding:28px 22px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -14px 36px rgba(4,7,14,.5);color:var(--ink)}
+.cam{position:absolute;left:0;right:0;bottom:0;z-index:6;width:min(100%,440px);margin:0 auto;transition:transform .32s var(--sheet);background:#efe7d6;border-radius:34px 34px 0 0;padding:28px 22px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -14px 36px rgba(4,7,14,.5);color:var(--ink)}
 .cam::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--tex);opacity:.45;mix-blend-mode:multiply;pointer-events:none}
-.slot{position:absolute;top:12px;left:50%;width:64%;translate:-50% 0;height:8px;border-radius:4px;background:#1b1f27;box-shadow:inset 0 2px 2px rgba(0,0,0,.6),0 1px 0 #fffaf0;z-index:3}
-.chute{position:absolute;left:50%;bottom:calc(100% - 16px);width:58%;translate:-50% 0;height:80svh;overflow:hidden;pointer-events:none;z-index:2;display:flex;align-items:flex-end;justify-content:center}
-.chute .pol{width:88%;flex:none}
+.picking .cam{transform:translateY(calc(100% + 30px));transition-duration:.4s}
+.slot{position:absolute;top:12px;left:50%;width:64%;translate:-50% 0;height:8px;border-radius:4px;background:#1b1f27;box-shadow:inset 0 2px 2px rgba(0,0,0,.6),0 1px 0 #fffaf0;z-index:1}
+.chute{position:absolute;left:50%;bottom:calc(100% - 16px);width:52%;translate:-50% 0;height:80svh;overflow:hidden;pointer-events:none;z-index:2;display:flex;align-items:flex-end;justify-content:center}
+.chute .pol{width:100%;flex:none}
+.chute::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(rgba(10,12,16,0),rgba(10,12,16,.45));z-index:2}
 .cam .bow{position:absolute;right:14px;top:-24px;width:96px;rotate:10deg;z-index:4;filter:drop-shadow(0 4px 6px rgba(4,7,14,.35))}
 .cam .bow svg{display:block;width:100%;height:auto}
-.lcd{position:relative;margin:0 auto;width:min(54vw,224px,27svh);aspect-ratio:1;border-radius:22px;padding:7px;background:#20242c;box-shadow:inset 0 2px 4px rgba(0,0,0,.6),0 1px 0 #fffaf0}
+.lcd{position:relative;margin:0 auto;width:min(80vw,340px,max(170px,100svh - 480px));aspect-ratio:1;border-radius:22px;padding:7px;background:#20242c;box-shadow:inset 0 2px 4px rgba(0,0,0,.6),0 1px 0 #fffaf0}
 .screen{position:relative;width:100%;height:100%;border-radius:15px;overflow:hidden;background:#151920}
-.screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%}
+.screen{touch-action:none}
+.zoom{position:absolute;right:10px;bottom:10px;z-index:2;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(10,12,16,.55);color:#fff;font:500 15px/44px var(--sans);font-variant-numeric:tabular-nums}
+.zoom[hidden]{display:none}
 .screen .ask{border-radius:inherit}
 .count{position:absolute;left:12px;top:9px;z-index:2;font:500 15px/1 var(--sans);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
 .lflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3}
-.keys{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:12px}
+.keys{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:10px}
 .key{justify-self:center;border:0;background:none;color:var(--ink);display:grid;justify-items:center;gap:4px;min-width:64px;min-height:64px;padding:4px;font:500 13px/1 var(--sans);transition:transform .12s var(--out)}
 .key i{width:44px;height:44px;border-radius:50%;background:#e1d6c1;display:grid;place-items:center}
 .key svg{width:22px;height:22px}
@@ -62,12 +78,12 @@
     <p class="cap" id="cap" aria-live="polite" hidden></p>
     <div class="spread" id="spread"></div>
   </section>
-  <div class="act"><p id="hint">Take as many as you like</p><button class="link" id="all" hidden>Select all</button><button class="link" id="rm" hidden></button><button class="cta" id="send" hidden><i class="fill"></i><span></span></button></div>
+  <div class="act"><button class="mini" id="mini" aria-label="Back to the camera"></button><p id="hint">Take as many as you like</p><button class="link" id="all" hidden>Select all</button><button class="link" id="rm" hidden></button><button class="cta" id="send" hidden><i class="fill"></i><span></span></button></div>
   <div class="cam" id="cam">
     <div class="chute" id="chute"></div>
     <div class="slot"></div>
     <div class="bow"></div>
-    <div class="lcd"><div class="screen" id="screen"><video muted playsinline></video><span class="count" id="count"></span><button class="ask" id="ask"></button><div class="lflash" id="lflash"></div></div></div>
+    <div class="lcd"><div class="screen" id="screen"><video muted playsinline></video><span class="count" id="count"></span><button class="zoom" id="zoom" aria-label="Zoom" hidden>1×</button><button class="ask" id="ask"></button><div class="lflash" id="lflash"></div></div></div>
     <div class="keys">
       <button class="key" id="gal"><i></i>Gallery</button>
       <button class="shut" id="shut" aria-label="Take a photo"><i></i></button>
@@ -85,7 +101,17 @@ PB.garden($('#g'), { dim: true }); PB.soundButton();
 $('.cam .bow').innerHTML = PB.bow; $('#gal i').innerHTML = PB.icon.gal; $('#flip i').innerHTML = PB.icon.flip;
 $('#ask').innerHTML = PB.icon.cam + '<span>Tap to wake the camera</span>';
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const video = $('#screen video'), spread = $('#spread'), table = $('#table');
+const video = $('#screen video'), spread = $('#spread'), table = $('#table'), app = $('.app');
+const setCamH = () => app.style.setProperty('--camh', $('#cam').offsetHeight + 'px');
+setCamH(); addEventListener('resize', setCamH); document.fonts && document.fonts.ready.then(setCamH);
+/* two modes: shooting (big camera) and picking (camera tucks away into a small icon) */
+function picking(on) {
+  if (app.classList.contains('picking') === on) return;
+  if (on && !photos.length) return;
+  app.classList.toggle('picking', on); sfx(on ? 'peg' : 'pop');
+}
+['touchmove', 'wheel'].forEach(t => table.addEventListener(t, () => { if (photos.length > 0) picking(true); }, { passive: true }));
+$('#mini').onclick = async () => { picking(false); if (!cam.live()) await wake(); };
 let busy = false, flash = '';
 
 /* ---------- what's on screen ---------- */
@@ -99,13 +125,14 @@ function ui() {
   $('#send').hidden = !k; $('#send span').textContent = k === n ? `Send ${PB.plural(k)}` : `Send ${k}`; $('#send .fill').style.transform = 'scaleX(0)';
   $('#rm').hidden = !off; $('#rm').textContent = off === n ? `Remove all ${n}` : `Remove ${off}`;
   $('#all').hidden = !!k || !n;
+  if (!n) picking(false);
 }
 function card(p) {
   const rnd = R(p.id * 31 + 3), b = h(`<button class="print" aria-pressed="true"><span class="tick" aria-hidden="true">${CHECK}</span></button>`);
   b.dataset.id = p.id; b.style.rotate = (rnd() * 7 - 3.5).toFixed(1) + 'deg';
   b.setAttribute('aria-label', `Photo ${photos.indexOf(p) + 1}`);
   b.append(PB.polaroid(p.url, p.born));
-  b.onclick = () => toggle(p, b);
+  b.onclick = () => { picking(true); toggle(p, b); };
   return b;
 }
 function toggle(p, b) {
@@ -128,7 +155,7 @@ $('#rm').onclick = async () => {
 async function wake() {
   $('#ask span').textContent = 'Starting the camera';
   const ok = await cam.start(video);
-  $('#ask').hidden = ok; if (!ok) $('#ask span').textContent = 'Tap to use your phone camera';
+  $('#ask').hidden = ok; $('#zoom').hidden = !ok; if (!ok) $('#ask span').textContent = 'Tap to use your phone camera';
   return ok;
 }
 $('#ask').onclick = async () => { if (!(await wake())) fromFiles(true); };
@@ -149,7 +176,7 @@ async function land(p, ejectIt) {
   el.remove(); b.style.visibility = ''; sfx('peg');
 }
 async function shoot() {
-  if (busy) return;
+  if (busy) return; picking(false);
   if (!cam.live() && !(await wake())) return fromFiles(true);
   busy = true; sfx('shutter'); buzz(12);
   $('#lflash').animate([{ opacity: 0 }, { opacity: .95, offset: .15 }, { opacity: 0 }], { duration: 360, easing: 'ease-out' });
@@ -164,6 +191,13 @@ async function fromFiles(camera) {
   busy = false;
 }
 $('#shut').onclick = shoot;
+// zoom: tap to step 1x, 2x, 3x; or pinch the screen
+const zl = () => { const z = cam.zoom; $('#zoom').textContent = (Math.abs(z - Math.round(z)) < .05 ? Math.round(z) : z.toFixed(1)) + '×'; };
+$('#zoom').onclick = () => { cam.setZoom(cam.zoom >= 2.95 ? 1 : Math.floor(cam.zoom + 1)); zl(); sfx('peg'); buzz(5); };
+{ const pts = new Map(); let d0 = 0, z0 = 1; const scr = $('#screen'), dist = () => { const [p, q] = [...pts.values()]; return Math.hypot(p.x - q.x, p.y - q.y); };
+  scr.addEventListener('pointerdown', e => { pts.set(e.pointerId, e); if (pts.size === 2) { d0 = dist(); z0 = cam.zoom; } });
+  scr.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, e); if (pts.size === 2 && d0 && cam.live()) { cam.setZoom(z0 * dist() / d0); zl(); } });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => scr.addEventListener(t, e => { pts.delete(e.pointerId); if (pts.size < 2) d0 = 0; })); }
 $('#gal').onclick = () => fromFiles(false);
 $('#flip').onclick = async () => { $('#flip svg').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(180deg)' }], { duration: 300, easing: PB.MOVE }); if (cam.live()) await cam.flip(); else { cam.facing = cam.facing === 'user' ? 'environment' : 'user'; await wake(); } };
 
@@ -184,7 +218,7 @@ async function upload(p) {
 $('#send').onclick = async () => {
   const batch = picked(); if (busy || !batch.length) return;
   busy = true; buzz(10);
-  const sendBtn = $('#send'), n = batch.length, tb = table.getBoundingClientRect();
+  const sendBtn = $('#send'), n = batch.length, tr = table.getBoundingClientRect(), tb = { left: tr.left, top: tr.top, width: tr.width, height: $('.act').getBoundingClientRect().top - tr.top };
   // 1. the picked prints slide together into one stack
   const w = Math.min(tb.width * .46, 190, tb.height * .62), pile = { left: tb.left + tb.width / 2 - w / 2, top: tb.top + Math.max(8, (tb.height - w * 1.21) / 2), width: w, height: w * 1.21 };
   const clones = batch.map((p, i) => { const b = spread.querySelector(`[data-id="${p.id}"]`), pol = $('.pol', b), a = PB.rect(pol), c = PB.polaroid(p.url, p.born); document.body.append(c); b.style.visibility = 'hidden';
