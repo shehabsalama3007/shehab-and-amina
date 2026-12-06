@@ -44,9 +44,13 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor
 .ib svg{width:24px;height:24px}
 .link{border:0;background:none;color:inherit;min-height:44px;padding:0 12px;font:500 16px/1 var(--sans);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 
-/* the polaroid */
-.pol{position:relative;background:#f7f2e7;padding:6% 6% 22%;border-radius:2px;box-shadow:0 1px 1px rgba(30,20,10,.2),0 10px 22px rgba(4,7,14,.38)}
+/* the polaroid: printed with the couple's names and the date, like an event instax frame */
+.pol{position:relative;container-type:inline-size;background:#f7f2e7;border-radius:2px;box-shadow:0 1px 1px rgba(30,20,10,.2),0 10px 22px rgba(4,7,14,.38)}
 .pol::after{content:"";position:absolute;inset:0;background:var(--tex);opacity:.35;mix-blend-mode:multiply;pointer-events:none;border-radius:inherit}
+.pol .in{padding:6cqw 6cqw 0}
+.chin{height:21cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6cqw;color:#3b5170;pointer-events:none}
+.chin .nm{font:400 9.5cqw/1 var(--names);white-space:nowrap}
+.chin .dt{font:500 3.6cqw/1 var(--sans);letter-spacing:.12em;color:#8a92a0}
 .win{position:relative;aspect-ratio:1;overflow:hidden;background:#24272a}
 .win img,.win video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .film{position:absolute;inset:0;background:#33372f;pointer-events:none;opacity:0}
@@ -67,7 +71,8 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor
 .shut:active{transform:scale(.94)}
 .stack{justify-self:start;position:relative;width:58px;height:72px;border:0;background:none;padding:0;visibility:hidden}
 .stack.has{visibility:visible}
-.stack .pol{position:absolute;inset:0;padding:4px 4px 20px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.stack .pol{position:absolute;inset:0;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.stack .chin{visibility:hidden}
 .stack .pol::after{display:none}
 .stack .pol:nth-last-child(2){transform:rotate(-9deg)}
 .stack b{position:absolute;left:0;right:0;bottom:2px;z-index:2;color:var(--inkd);font:500 13px/16px var(--sans);text-align:center}

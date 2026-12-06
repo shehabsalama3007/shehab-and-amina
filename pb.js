@@ -74,7 +74,7 @@ const PB = (() => {
   // dev: a born time keeps the developing going across copies of the same photo
   const polaroid = (url, born) => {
     const e = born ? performance.now() - born : 1e9, dev = e < 3400;
-    const el = h(`<div class="pol${dev ? ' dev' : ''}"><div class="win"><img src="${url}" alt=""><div class="film"></div></div></div>`);
+    const el = h(`<div class="pol${dev ? ' dev' : ''}"><div class="in"><div class="win"><img src="${url}" alt=""><div class="film"></div></div><div class="chin" aria-hidden="true"><span class="nm">Shehab &amp; Amina</span><span class="dt">22.12.26</span></div></div></div>`);
     if (dev) { $('img', el).style.animationDelay = -e + 'ms'; $('.film', el).style.animationDelay = (200 - e) + 'ms'; }
     return el;
   };
@@ -130,7 +130,7 @@ const PB = (() => {
   function shooter({ onClose }) {
     const vf = h(`<div class="vf" role="dialog" aria-modal="true" aria-label="Camera">
       <div class="vtop"><button class="link done">Done</button><button class="x close" aria-label="Close">${icon.x}</button></div>
-      <div class="vmid"><div class="frame pol"><div class="win"><video muted playsinline></video><button class="ask">${icon.cam}<span>Starting the camera</span></button></div></div></div>
+      <div class="vmid"><div class="frame pol"><div class="in"><div class="win"><video muted playsinline></video><button class="ask">${icon.cam}<span>Starting the camera</span></button></div><div class="chin" aria-hidden="true"><span class="nm">Shehab &amp; Amina</span><span class="dt">22.12.26</span></div></div></div></div>
       <div class="vbot"><button class="stack" aria-label="Photos taken"><b></b></button><button class="shut" aria-label="Take a photo"><i></i></button><button class="x flip" aria-label="Switch camera">${icon.flip}</button></div></div>`);
     document.body.append(vf);
     const video = $('video', vf), ask = $('.ask', vf), frame = $('.frame', vf), stack = $('.stack', vf), win = $('.win', vf);
