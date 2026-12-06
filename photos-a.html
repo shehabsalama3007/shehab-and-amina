@@ -11,9 +11,9 @@
 <style>
 /* the garden camera: the phone is an ivory instant camera; prints land on the table, all picked to send; tap one to leave it out */
 .garden .far{display:none}.garden .moon{right:auto;left:7%;top:calc(env(safe-area-inset-top) + 20px)}.garden .hedge{bottom:47%;height:15%}.garden .ground{height:48%}
-.app{--camh:420px}
+.app{--camh:420px;--dockh:150px}
 .table{flex:1;position:relative;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;margin-bottom:calc(var(--camh) + 76px)}
-.picking .table{margin-bottom:calc(84px + env(safe-area-inset-bottom))}
+.picking .table{margin-bottom:calc(var(--dockh) + env(safe-area-inset-bottom))}
 .table::-webkit-scrollbar{display:none}
 .cap{margin:6px 0 0;text-align:center;font-size:14px;color:var(--muted);min-height:21px}
 .spread{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 16px;padding:12px 20px 20px;max-width:480px;margin:0 auto}
@@ -26,20 +26,29 @@
 .print.off .tick svg{opacity:0;transform:scale(.5)}
 .print:focus-visible{outline:2px solid var(--gold);outline-offset:6px}
 .empty{position:absolute;inset:0;display:grid;place-content:center;margin:0;text-align:center;font:500 24px/1.2 var(--serif);color:#aab4c4;pointer-events:none}
-.act{position:absolute;left:0;right:0;bottom:var(--camh);z-index:5;height:76px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;transition:transform .32s var(--sheet)}
-.picking .act{transform:translateY(calc(var(--camh) - env(safe-area-inset-bottom) - 4px));transition-duration:.4s}
-.picking .act::before{content:"";position:absolute;inset:-14px 0 calc(-4px - env(safe-area-inset-bottom));background:#151d2d;opacity:.92;z-index:-1}
-.mini{position:relative;flex:none;width:54px;height:54px;margin-right:auto;border:0;border-radius:16px;background:#efe7d6;padding:0;display:none;place-items:center;box-shadow:0 4px 12px rgba(4,7,14,.45);transition:transform .12s var(--out)}
-.mini::before{content:"";width:24px;height:24px;border-radius:6px;background:#20242c;margin-top:-10px}
-.mini::after{content:"";position:absolute;left:50%;bottom:7px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#f6efe0;box-shadow:0 0 0 2.5px var(--rim)}
-.mini:active{transform:scale(.94)}
-.picking .mini{display:grid;animation:mini .32s var(--out) .06s both}
-@keyframes mini{from{transform:scale(.4) translateY(20px);opacity:0}}
-.picking .act .link:first-of-type{margin-left:0}
+/* shooting: one line above the camera */
+.act{position:absolute;left:0;right:0;bottom:var(--camh);z-index:5;height:76px;display:flex;align-items:center;justify-content:center;padding:0 16px;transition:opacity .2s}
 .act p{margin:0;font-size:15px;color:var(--muted)}
-.cam{position:absolute;left:0;right:0;bottom:0;z-index:6;width:min(100%,440px);margin:0 auto;transition:transform .32s var(--sheet);background:#efe7d6;border-radius:34px 34px 0 0;padding:28px 22px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -14px 36px rgba(4,7,14,.5);color:var(--ink)}
+.picking .act{opacity:0;pointer-events:none}
+/* picking: the camera folds into a small instant camera, centre stage, with Remove and Send either side */
+.dock{position:absolute;left:0;right:0;bottom:0;z-index:7;height:calc(var(--dockh) + env(safe-area-inset-bottom));padding:0 20px env(safe-area-inset-bottom);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;max-width:480px;margin:0 auto;visibility:hidden}
+.picking .dock{visibility:visible}
+.dk{border:0;background:none;color:var(--paper);display:grid;justify-items:center;gap:8px;min-width:80px;padding:6px 4px;font:500 14px/1.1 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dk>i{position:relative;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:#2a3346;box-shadow:inset 0 0 0 1px rgba(244,239,228,.18);transition:transform .14s var(--out),background .2s}
+.dk svg{width:24px;height:24px}
+.dk:active>i{transform:scale(.92)}
+.dk.gold>i{background:var(--gold);color:var(--ongold);box-shadow:0 6px 16px rgba(226,194,124,.25)}
+.dk .ring{position:absolute;inset:-5px;width:auto;height:auto;transform:rotate(-90deg);pointer-events:none}
+.dk .ring circle{fill:none;stroke:#f6e3ad;stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .3s var(--out)}
+#rm{justify-self:start}#send{justify-self:end}
+#rm.gone{visibility:hidden}
+#send.gold .all,#send:not(.gold) .up{display:none}
+.camicon{justify-self:center;border:0;background:none;padding:0;display:grid;justify-items:center;gap:6px;color:var(--paper);font:500 14px/1.1 var(--sans)}
+.camicon svg{display:block;width:118px;height:auto;filter:drop-shadow(0 10px 18px rgba(4,7,14,.55));transition:transform .14s var(--out)}
+.camicon:active svg{transform:scale(.94)}
+.cam{position:absolute;left:0;right:0;bottom:0;z-index:6;width:min(100%,440px);margin:0 auto;background:#efe7d6;border-radius:34px 34px 0 0;padding:28px 22px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -14px 36px rgba(4,7,14,.5);color:var(--ink);transform-origin:50% 50%}
 .cam::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--tex);opacity:.45;mix-blend-mode:multiply;pointer-events:none}
-.picking .cam{transform:translateY(calc(100% + 30px));transition-duration:.4s}
+.picking .cam{visibility:hidden}
 .slot{position:absolute;top:12px;left:50%;width:64%;translate:-50% 0;height:8px;border-radius:4px;background:#1b1f27;box-shadow:inset 0 2px 2px rgba(0,0,0,.6),0 1px 0 #fffaf0;z-index:1}
 .chute{position:absolute;left:50%;bottom:calc(100% - 16px);width:52%;translate:-50% 0;height:80svh;overflow:hidden;pointer-events:none;z-index:2;display:flex;align-items:flex-end;justify-content:center}
 .chute .pol{width:100%;flex:none}
@@ -78,7 +87,21 @@
     <p class="cap" id="cap" aria-live="polite" hidden></p>
     <div class="spread" id="spread"></div>
   </section>
-  <div class="act"><button class="mini" id="mini" aria-label="Back to the camera"></button><p id="hint">Take as many as you like</p><button class="link" id="all" hidden>Select all</button><button class="link" id="rm" hidden></button><button class="cta" id="send" hidden><i class="fill"></i><span></span></button></div>
+  <div class="act"><p id="hint">Take as many as you like</p><button class="cta" id="review" hidden><span></span></button></div>
+  <div class="dock" id="dock">
+    <button class="dk" id="rm"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l.9 12.2h9.2L17.5 7M10.2 10.5v5.6M13.8 10.5v5.6"/></svg></i><span>Remove</span></button>
+    <button class="camicon" id="mini" aria-label="Back to the camera"><svg viewBox="0 0 120 96" aria-hidden="true">
+      <rect x="4" y="10" width="112" height="82" rx="18" fill="#efe7d6"/>
+      <rect x="4" y="74" width="112" height="9" fill="#e2c27c"/><path d="M4 74h112M4 83h112" stroke="#b8974c" stroke-width=".8"/>
+      <rect x="84" y="4" width="22" height="10" rx="4" fill="#e2c27c" stroke="#b8974c" stroke-width=".8"/>
+      <rect x="14" y="20" width="18" height="13" rx="3" fill="#20242c"/>
+      <rect x="82" y="20" width="24" height="13" rx="3" fill="#f8f4ea" stroke="#d6cbb4"/>
+      <circle cx="60" cy="47" r="25" fill="#e1d6c1" stroke="#cdbfa4" stroke-width="1"/>
+      <circle cx="60" cy="47" r="19" fill="#20242c"/><circle cx="60" cy="47" r="11" fill="#2f3a52"/>
+      <circle cx="55" cy="42" r="3.5" fill="#f8f2e6" opacity=".7"/>
+    </svg><span>Camera</span></button>
+    <button class="dk gold" id="send"><i><svg class="all" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><svg class="up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg><svg class="ring" viewBox="0 0 70 70" aria-hidden="true"><circle cx="35" cy="35" r="33" pathLength="1"/></svg></i><span>Send</span></button>
+  </div>
   <div class="cam" id="cam">
     <div class="chute" id="chute"></div>
     <div class="slot"></div>
@@ -104,15 +127,46 @@ const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const video = $('#screen video'), spread = $('#spread'), table = $('#table'), app = $('.app');
 const setCamH = () => app.style.setProperty('--camh', $('#cam').offsetHeight + 'px');
 setCamH(); addEventListener('resize', setCamH); document.fonts && document.fonts.ready.then(setCamH);
-/* two modes: shooting (big camera) and picking (camera tucks away into a small icon) */
-function picking(on) {
-  if (app.classList.contains('picking') === on) return;
-  if (on && !photos.length) return;
-  app.classList.toggle('picking', on); sfx(on ? 'peg' : 'pop');
+/* two modes: shooting (the big camera) and picking (the camera folds and flips into a small instant camera, centre stage) */
+let mode = 'shoot', want = 'shoot', moving = false;
+const P = 'perspective(1000px) ';
+const sides = () => [$('#rm'), $('#send')];
+async function picking(on) {
+  want = on ? 'pick' : 'shoot';
+  if (on && !photos.length) want = 'shoot';
+  if (moving || mode === want) return;
+  moving = true;
+  const body = $('#cam'), icon = $('#mini svg'), lab = $('#mini span'), T = reduce ? 1 : 1;
+  if (want === 'pick') {
+    const a = body.getBoundingClientRect();
+    app.classList.add('picking'); body.style.visibility = 'visible';
+    [icon, lab, ...sides()].forEach(e => e.style.opacity = 0);
+    const b = icon.getBoundingClientRect(), s = b.width / a.width;
+    const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+    sfx('tie');
+    await body.animate([{ transform: P + 'none' }, { transform: `${P}translate(${dx}px,${dy}px) scale(${s}) rotateY(90deg)` }], { duration: reduce ? 1 : 460, easing: PB.MOVE }).finished;
+    body.style.visibility = ''; icon.style.opacity = '';
+    sfx('pop');
+    await icon.animate([{ transform: P + 'rotateY(-90deg)' }, { transform: P + 'rotateY(0)' }], { duration: reduce ? 1 : 240, easing: PB.OUT }).finished;
+    [lab, ...sides()].forEach((e, i) => { e.style.opacity = ''; e.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: reduce ? 1 : 260, delay: reduce ? 0 : i * 40, easing: PB.OUT, fill: 'backwards' }); });
+  } else {
+    [lab, ...sides()].forEach(e => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduce ? 1 : 140, fill: 'forwards' }));
+    sfx('tie');
+    await icon.animate([{ transform: P + 'rotateY(0)' }, { transform: P + 'rotateY(90deg)' }], { duration: reduce ? 1 : 180, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }).finished;
+    const b = icon.getBoundingClientRect(), a = body.getBoundingClientRect(), s = (b.width || 118) / a.width;
+    const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+    app.classList.remove('picking');
+    await body.animate([{ transform: `${P}translate(${dx}px,${dy}px) scale(${s}) rotateY(-90deg)` }, { transform: P + 'none' }], { duration: reduce ? 1 : 500, easing: PB.OUT }).finished;
+    [icon, lab, ...sides()].forEach(e => e.getAnimations().forEach(x => x.cancel()));
+  }
+  mode = want === 'pick' ? 'pick' : 'shoot'; moving = false;
+  if (want !== mode) picking(want === 'pick');
 }
-['touchmove', 'wheel'].forEach(t => table.addEventListener(t, () => { if (photos.length > 0) picking(true); }, { passive: true }));
-$('#mini').onclick = async () => { picking(false); if (!cam.live()) await wake(); };
-let busy = false, flash = '';
+// scrolling or touching anywhere among the photos folds the camera away
+['touchmove', 'wheel', 'pointerdown'].forEach(t => table.addEventListener(t, () => { if (photos.length && !busy) picking(true); }, { passive: true }));
+$('#mini').onclick = async () => { await picking(false); if (!cam.live()) await wake(); };
+$('#review').onclick = () => picking(true);
+let busy = false, flash = '', sendingNow = false;
 
 /* ---------- what's on screen ---------- */
 const picked = () => photos.filter(p => !p.off);
@@ -121,10 +175,9 @@ function ui() {
   $('#count').textContent = n || '';
   $('#empty').hidden = !!n || !!table.querySelector('.note');
   $('#cap').hidden = !n; $('#cap').textContent = flash || (off ? `${k} of ${n} picked` : 'Tap a photo to leave it out');
-  $('#hint').hidden = !!n;
-  $('#send').hidden = !k; $('#send span').textContent = k === n ? `Send ${PB.plural(k)}` : `Send ${k}`; $('#send .fill').style.transform = 'scaleX(0)';
-  $('#rm').hidden = !off; $('#rm').textContent = off === n ? `Remove all ${n}` : `Remove ${off}`;
-  $('#all').hidden = !!k || !n;
+  $('#hint').hidden = !!n; $('#review').hidden = !n; $('#review span').textContent = `Review ${PB.plural(n)}`;
+  $('#rm').classList.toggle('gone', !off); $('#rm span').textContent = off === n ? 'Remove all' : `Remove ${off}`;
+  if (!sendingNow) { $('#send').classList.toggle('gold', !!k); $('#send span').textContent = k ? `Send ${k}` : 'Select all'; $('#send .ring circle').style.strokeDashoffset = 1; }
   if (!n) picking(false);
 }
 function card(p) {
@@ -132,7 +185,7 @@ function card(p) {
   b.dataset.id = p.id; b.style.rotate = (rnd() * 7 - 3.5).toFixed(1) + 'deg';
   b.setAttribute('aria-label', `Photo ${photos.indexOf(p) + 1}`);
   b.append(PB.polaroid(p.url, p.born));
-  b.onclick = () => { picking(true); toggle(p, b); };
+  b.onclick = () => toggle(p, b);
   return b;
 }
 function toggle(p, b) {
@@ -142,9 +195,9 @@ function toggle(p, b) {
   if (!p.off) $('.tick', b).animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 240, easing: PB.OUT });
   ui();
 }
-$('#all').onclick = () => { photos.forEach(p => p.off = false); spread.querySelectorAll('.print').forEach(b => { b.classList.remove('off'); b.setAttribute('aria-pressed', 'true'); }); sfx('peg'); ui(); };
+function selectAll() { photos.forEach(p => p.off = false); spread.querySelectorAll('.print').forEach(b => { b.classList.remove('off'); b.setAttribute('aria-pressed', 'true'); }); sfx('peg'); buzz(6); ui(); }
 $('#rm').onclick = async () => {
-  if (busy) return; busy = true; sfx('pop'); buzz(10);
+  if (busy || $('#rm').classList.contains('gone')) return; busy = true; sfx('pop'); buzz(10);
   const gone = photos.filter(p => p.off);
   await Promise.all(gone.map((p, i) => { const b = spread.querySelector(`[data-id="${p.id}"]`);
     return b.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(30px) rotate(10deg) scale(.5)', opacity: 0 }], { duration: reduce ? 1 : 260, delay: reduce ? 0 : Math.min(i, 8) * 30, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }).finished.then(() => b.remove()); }));
@@ -216,9 +269,10 @@ async function upload(p) {
   catch (e) { return false; }
 }
 $('#send').onclick = async () => {
-  const batch = picked(); if (busy || !batch.length) return;
-  busy = true; buzz(10);
-  const sendBtn = $('#send'), n = batch.length, tr = table.getBoundingClientRect(), tb = { left: tr.left, top: tr.top, width: tr.width, height: $('.act').getBoundingClientRect().top - tr.top };
+  if (busy) return; if (!picked().length) return selectAll();
+  const batch = picked();
+  busy = true; sendingNow = true; buzz(10);
+  const sendBtn = $('#send'), n = batch.length, tr = table.getBoundingClientRect(), tb = { left: tr.left, top: tr.top, width: tr.width, height: $('#dock').getBoundingClientRect().top - tr.top };
   // 1. the picked prints slide together into one stack
   const w = Math.min(tb.width * .46, 190, tb.height * .62), pile = { left: tb.left + tb.width / 2 - w / 2, top: tb.top + Math.max(8, (tb.height - w * 1.21) / 2), width: w, height: w * 1.21 };
   const clones = batch.map((p, i) => { const b = spread.querySelector(`[data-id="${p.id}"]`), pol = $('.pol', b), a = PB.rect(pol), c = PB.polaroid(p.url, p.born); document.body.append(c); b.style.visibility = 'hidden';
@@ -227,7 +281,7 @@ $('#send').onclick = async () => {
   // 2. send them, two at a time
   let done = 0; const ok = new Set(), queue = batch.slice();
   $('span', sendBtn).textContent = `Sending 0 of ${n}`;
-  const worker = async () => { while (queue.length) { const p = queue.shift(); if (await upload(p)) ok.add(p.id); done++; $('span', sendBtn).textContent = `Sending ${done} of ${n}`; $('.fill', sendBtn).style.transform = `scaleX(${done / n})`; } };
+  const worker = async () => { while (queue.length) { const p = queue.shift(); if (await upload(p)) ok.add(p.id); done++; $('span', sendBtn).textContent = `Sending ${done} of ${n}`; $('.ring circle', sendBtn).style.strokeDashoffset = 1 - done / n; } };
   await Promise.all([...clones.map(c => c.go), worker(), worker()]);
   const sent = clones.filter(c => ok.has(c.p.id)), failed = clones.filter(c => !ok.has(c.p.id));
   // 3. failures go back to the table
@@ -245,7 +299,7 @@ $('#send').onclick = async () => {
     await Promise.all([tie, ...sent.map(c => c.c)].map(el => { const t = el.style.transform; return el.animate(away.map(k => ({ transform: (el === tie ? '' : getComputedStyle(el).transform.replace('none', '')) + ' ' + k.transform })), opt).finished; }));
     tie.remove(); sent.forEach(c => { c.c.remove(); c.b.remove(); PB.remove(c.p.id); });
   }
-  busy = false;
+  busy = false; sendingNow = false;
   if (failed.length) {
     flash = `${failed.length} didn’t send. Check your connection and tap Send`; buzz(30);
     table.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 260 });
