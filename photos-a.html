@@ -12,6 +12,25 @@
 /* the garden camera: the phone is an ivory instant camera; prints land on the table, all picked to send; tap one to leave it out */
 .garden .far{display:none}.garden .moon{right:auto;left:7%;top:calc(env(safe-area-inset-top) + 20px)}.garden .hedge{bottom:47%;height:15%}.garden .ground{height:48%}
 .app{--camh:420px;--dockh:150px}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{touch-action:manipulation}
+.print img{-webkit-user-drag:none;pointer-events:none}
+.cta span{display:block}
+.count{display:block}
+/* opening: names sweep in, the camera rises */
+.intro .top h1{clip-path:inset(0 100% 0 0)}
+.intro .top p,.intro .cap,.intro .act{opacity:0}
+.intro .cam{transform:translateY(105%)}
+.intro .cam .bow{opacity:0}
+/* the screen boots with an iris */
+.screen video{clip-path:circle(0% at 50% 50%)}
+.screen.on video{clip-path:circle(75% at 50% 50%);transition:clip-path .55s var(--out)}
+.freeze{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;pointer-events:none}
+.blink{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:3}
+/* hold to look */
+.peek{position:fixed;inset:0;z-index:90;background:#0b0f18;opacity:0;pointer-events:none}
+.peekpol{position:fixed;z-index:91;pointer-events:none}
+.confetti{position:fixed;z-index:95;pointer-events:none;border-radius:1px}
 .table{flex:1;position:relative;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;margin-bottom:calc(var(--camh) + 76px)}
 .picking .table{margin-bottom:calc(var(--dockh) + env(safe-area-inset-bottom))}
 .table::-webkit-scrollbar{display:none}
@@ -43,16 +62,17 @@
 .dk{border:0;background:none;color:var(--paper);display:grid;justify-items:center;gap:8px;width:96px;padding:6px 0;-webkit-tap-highlight-color:transparent;font:500 14px/1.1 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
 .dk>i{position:relative;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:#2a3346;box-shadow:inset 0 0 0 1px rgba(244,239,228,.18);transition:transform .12s var(--out),background-color .2s var(--out)}
 .dk>span{display:block;width:100%;text-align:center}
-.dk>i>svg:not(.ring){grid-area:1/1;transition:transform .12s var(--out),opacity .12s,filter .12s}
-.dk svg{width:24px;height:24px}
+.dk>i>svg:not(.ring){grid-area:1/1;width:24px;height:24px;transition:transform .12s var(--out),opacity .12s,filter .12s}
 .dk:active>i{transform:scale(.97)}
 .dk.gold>i{background:var(--gold);color:var(--ongold);box-shadow:0 6px 16px rgba(226,194,124,.25)}
-.dk .ring{position:absolute;inset:-5px;width:auto;height:auto;transform:rotate(-90deg);pointer-events:none}
-.dk .ring circle{fill:none;stroke:#f6e3ad;stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .3s var(--out)}
+.dk .ring{position:absolute;left:-7px;top:-7px;width:74px;height:74px;transform:rotate(-90deg);pointer-events:none;overflow:visible}
+.dk .ring circle{fill:none;stroke:#f6e3ad;stroke-width:3;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .45s var(--out),opacity .2s}
+#send.busy .ring circle{opacity:1}
 #rm{justify-self:start}#send{justify-self:end}
 #rm{transition:opacity .18s var(--out),transform .18s var(--out)}
 #rm.gone{opacity:0;transform:scale(.85);pointer-events:none;transition-duration:.14s}
-#send.gold .all,#send:not(.gold) .up{opacity:0;transform:scale(.5);filter:blur(2px)}
+#send.gold .all,#send:not(.gold) .up,#send .done,#send.ok .up{opacity:0;transform:scale(.5);filter:blur(2px)}
+#send.ok .done{opacity:1;transform:none;filter:none;transition-delay:.09s}
 #send.gold .up,#send:not(.gold) .all{transition-delay:.09s}
 #send.busy>i{transform:none}
 .camicon{justify-self:center;border:0;background:none;padding:0;display:grid;justify-items:center;gap:6px;color:var(--paper);font:500 14px/1.1 var(--sans)}
@@ -92,7 +112,7 @@
 </head>
 <body>
 <div id="g"></div>
-<main class="app">
+<main class="app intro">
   <header class="top"><h1>Shehab &amp; Amina</h1><p>Photos develop 23 Dec at 10 AM</p></header>
   <section class="table" id="table" aria-label="Your photos">
     <p class="empty" id="empty">Your photos land here</p>
@@ -112,13 +132,13 @@
       <circle cx="60" cy="47" r="19" fill="#20242c"/><circle cx="60" cy="47" r="11" fill="#2f3a52"/>
       <circle cx="55" cy="42" r="3.5" fill="#f8f2e6" opacity=".7"/>
     </svg><span>Camera</span></button>
-    <button class="dk gold" id="send"><i><svg class="all" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><svg class="up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg><svg class="ring" viewBox="0 0 70 70" aria-hidden="true"><circle cx="35" cy="35" r="33" pathLength="1"/></svg></i><span>Send</span></button>
+    <button class="dk gold" id="send"><i><svg class="all" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><svg class="up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg><svg class="ring" viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="35" pathLength="1"/></svg><svg class="done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Send</span></button>
   </div>
   <div class="cam" id="cam">
     <div class="chute" id="chute"></div>
     <div class="slot"></div>
     <div class="bow"></div>
-    <div class="lcd"><div class="screen" id="screen"><video muted playsinline></video><span class="count" id="count"></span><button class="zoom" id="zoom" aria-label="Zoom" hidden>1×</button><button class="ask" id="ask"></button><div class="lflash" id="lflash"></div></div></div>
+    <div class="lcd"><div class="screen" id="screen"><video muted playsinline></video><span class="count" id="count"></span><button class="zoom" id="zoom" aria-label="Zoom" hidden>1×</button><button class="ask" id="ask"></button><div class="lflash" id="lflash"></div><div class="blink" id="blink"></div></div></div>
     <div class="keys">
       <button class="key" id="gal"><i></i>Gallery</button>
       <button class="shut" id="shut" aria-label="Take a photo"><i></i></button>
@@ -137,6 +157,23 @@ $('.cam .bow').innerHTML = PB.bow; $('#gal i').innerHTML = PB.icon.gal; $('#flip
 $('#ask').innerHTML = PB.icon.cam + '<span>Tap to wake the camera</span>';
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const video = $('#screen video'), spread = $('#spread'), table = $('#table'), app = $('.app');
+// text changes roll: the old words lift out, the new ones settle in (never a hard cut)
+function say(el, t) {
+  t = String(t); el._t = t;
+  if (el.textContent === t || el._busy) return;
+  if (reduce || !el.getClientRects().length) { el.textContent = t; return; }
+  el._busy = true;
+  el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-5px)' }], { duration: 90, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }).finished.then(() => {
+    el.textContent = el._t; el.getAnimations().forEach(x => x.cancel()); el._busy = false;
+    el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: PB.OUT });
+    if (el.textContent !== el._t) say(el, el._t);
+  });
+}
+// something appearing gets a short grow from 0.95, never a pop
+function show(el, on) {
+  if (el.hidden === !on) return; el.hidden = !on;
+  if (on && !reduce) el.animate([{ opacity: 0, transform: 'scale(.95)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: PB.OUT });
+}
 const setCamH = () => app.style.setProperty('--camh', $('#cam').offsetHeight + 'px');
 setCamH(); addEventListener('resize', setCamH); document.fonts && document.fonts.ready.then(setCamH);
 /* two modes: shooting (the big camera) and picking (the camera folds and flips into a small instant camera, centre stage) */
@@ -185,12 +222,13 @@ let busy = false, flash = '', sendingNow = false;
 const picked = () => photos.filter(p => !p.off);
 function ui() {
   const n = photos.length, k = picked().length, off = n - k;
-  $('#count').textContent = n || '';
+  say($('#count'), n || '');
   $('#empty').hidden = !!n || !!table.querySelector('.note');
-  $('#cap').hidden = !n; $('#cap').textContent = flash || (off ? `${k} of ${n} picked` : 'Tap a photo to leave it out');
-  $('#hint').hidden = !!n; $('#review').hidden = !n; $('#review span').textContent = `Review ${PB.plural(n)}`;
-  $('#rm').classList.toggle('gone', !off); $('#rm span').textContent = off === n ? 'Remove all' : `Remove ${off}`;
-  if (!sendingNow) { $('#send').classList.toggle('gold', !!k); $('#send span').textContent = k ? `Send ${k}` : 'Select all'; }
+  // words are set before anything appears, so nothing ever shows a stale number
+  say($('#cap'), flash || (off ? `${k} of ${n} picked` : 'Tap to leave one out, hold to look')); show($('#cap'), !!n);
+  say($('#review span'), `Review ${PB.plural(n)}`); show($('#hint'), !n); show($('#review'), !!n);
+  $('#rm').classList.toggle('gone', !off); say($('#rm span'), off === n ? 'Remove all' : `Remove ${off}`);
+  if (!sendingNow) { $('#send').classList.toggle('gold', !!k); say($('#send span'), k ? `Send ${k}` : 'Select all'); }
   if (!n) picking(false);
 }
 function card(p) {
@@ -227,6 +265,7 @@ $('#rm').onclick = async () => {
 async function wake() {
   $('#ask span').textContent = 'Starting the camera';
   const ok = await cam.start(video);
+  if (ok) { sfx('pop'); requestAnimationFrame(() => $('#screen').classList.add('on')); }
   $('#ask').hidden = ok; $('#zoom').hidden = !ok; if (!ok) $('#ask span').textContent = 'Tap to use your phone camera';
   return ok;
 }
@@ -251,9 +290,14 @@ async function shoot() {
   if (busy) return; picking(false);
   if (!cam.live() && !(await wake())) return fromFiles(true);
   busy = true; sfx('shutter'); buzz(12);
-  $('#lflash').animate([{ opacity: 0 }, { opacity: .95, offset: .15 }, { opacity: 0 }], { duration: 360, easing: 'ease-out' });
+  // the screen blinks black first; the frame is grabbed while it's dark, so any pause is invisible
+  $('#blink').animate([{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 1, offset: .6 }, { opacity: 0 }], { duration: reduce ? 1 : 220, easing: 'linear' });
   $('#cam').animate([{ transform: 'none' }, { transform: 'translateY(3px)' }, { transform: 'none' }], { duration: 200, easing: PB.OUT });
-  const p = PB.add(await cam.snap());
+  await new Promise(r => setTimeout(r, reduce ? 0 : 50));
+  const blob = await cam.snap(), p = PB.add(blob);
+  $('#lflash').animate([{ opacity: 0 }, { opacity: .9, offset: .15 }, { opacity: 0 }], { duration: reduce ? 1 : 360, easing: 'ease-out' });
+  const fz = h(`<img class="freeze" alt="" src="${p.url}">`); $('#screen').append(fz);
+  setTimeout(() => fz.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduce ? 1 : 260, easing: 'ease-out', fill: 'forwards' }).finished.then(() => fz.remove()), 650);
   await land(p, true); busy = false;
 }
 async function fromFiles(camera) {
@@ -292,14 +336,14 @@ $('#send').onclick = async () => {
   const batch = picked(), btn = $('#send'), n = batch.length;
   busy = true; sendingNow = true; buzz(10); btn.classList.add('busy');
   const ring = $('.ring circle', btn), lab = $('span', btn);
-  lab.textContent = `0 of ${n}`; ring.style.strokeDashoffset = 1;
+  say(lab, `0 of ${n}`); ring.style.strokeDashoffset = 1;
   // where the stack sits: the middle of the visible table
   const tr = table.getBoundingClientRect(), H = $('#dock').getBoundingClientRect().top - tr.top;
   const w = Math.min(tr.width * .46, 190, H * .62), pile = { left: tr.left + tr.width / 2 - w / 2, top: tr.top + Math.max(8, (H - w * 1.21) / 2), width: w, height: w * 1.21 };
   const bundle = h('<div class="bundle"></div>'); Object.assign(bundle.style, { left: pile.left + 'px', top: pile.top + 'px', width: pile.width + 'px', height: pile.height + 'px' }); document.body.append(bundle);
   // uploads start at once, two at a time
   let done = 0; const ok = new Set(), queue = batch.slice();
-  const worker = async () => { while (queue.length) { const p = queue.shift(); if (await upload(p)) ok.add(p.id); done++; lab.textContent = `${done} of ${n}`; ring.style.strokeDashoffset = 1 - done / n; } };
+  const worker = async () => { while (queue.length) { const p = queue.shift(); if (await upload(p)) ok.add(p.id); done++; say(lab, `${done} of ${n}`); ring.style.strokeDashoffset = 1 - done / n; } };
   const uploading = Promise.all([worker(), worker()]);
   // 1. the picked prints glide together into one stack (30 ms stagger, last one on top, straight)
   // the real prints travel (no copies, so nothing has to be decoded again mid-motion)
@@ -322,12 +366,16 @@ $('#send').onclick = async () => {
   if (sent.length) {
     // 4. one pulse, then the bundle lifts off
     sfx('sent'); buzz([10, 40, 10]);
+    btn.classList.add('ok'); say(lab, 'Sent');
+    $('i', btn).animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: reduce ? 1 : 360, easing: 'ease-in-out' });
     await bundle.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }], { duration: reduce ? 1 : 300, easing: 'ease-in-out' }).finished;
     await bundle.animate([{ transform: 'none' }, { transform: `translate(24px,${-(pile.top + pile.height + 40)}px) rotate(8deg)` }], { duration: reduce ? 1 : 620, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }).finished;
+    confetti(pile);
     settle(() => { sent.forEach(it => { it.b.remove(); PB.remove(it.p.id); }); });
   }
   bundle.remove();
-  busy = false; sendingNow = false; btn.classList.remove('busy'); ring.style.strokeDashoffset = 1;
+  await wait(sent.length ? 700 : 0);
+  busy = false; sendingNow = false; btn.classList.remove('busy', 'ok'); ring.style.strokeDashoffset = 1;
   if (failed.length) {
     flash = `${failed.length} didn’t send. Check your connection and tap Send`; buzz(30);
     table.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 260 });
@@ -339,7 +387,67 @@ $('#send').onclick = async () => {
   }
   ui();
 };
+/* ---------- a small celebration: gold, ivory and hydrangea flecks drift down where the bundle left ---------- */
+function confetti(from) {
+  if (reduce) return;
+  const cols = ['#e2c27c', '#f3ede1', '#9fb3d1', '#e8d49a', '#c3cbd8'], rnd = R(Date.now() & 1023), cx = from.left + from.width / 2, cy = Math.max(60, from.top);
+  for (let i = 0; i < 24; i++) setTimeout(() => {
+    const w = 5 + rnd() * 5, c = h('<i class="confetti"></i>'); Object.assign(c.style, { left: cx + 'px', top: cy + 'px', width: w + 'px', height: (w * (rnd() < .5 ? .5 : 1)) + 'px', background: cols[i % cols.length], borderRadius: rnd() < .4 ? '50%' : '1px' });
+    document.body.append(c);
+    const dx = (rnd() - .5) * innerWidth * .9, up = 40 + rnd() * 90, fall = innerHeight * (.45 + rnd() * .35), r = (rnd() - .5) * 720, d = 1500 + rnd() * 900;
+    c.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${dx * .5}px,${-up}px) rotate(${r * .3}deg)`, opacity: 1, offset: .25, easing: 'cubic-bezier(.3,0,.7,1)' }, { transform: `translate(${dx}px,${fall}px) rotate(${r}deg)`, opacity: 0 }], { duration: d, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' }).finished.then(() => c.remove());
+  }, (i >> 2) * 16);
+}
+
+/* ---------- hold a print to look at it big; let go to put it back ---------- */
+{
+  let timer = 0, start = null, peek = null;
+  spread.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.print'); if (!b || busy) return;
+    start = { x: e.clientX, y: e.clientY, b };
+    timer = setTimeout(() => open(b), 380);
+  });
+  spread.addEventListener('pointermove', e => { if (start && !peek && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) { clearTimeout(timer); start = null; } });
+  const end = () => { clearTimeout(timer); start = null; if (peek) close(); };
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  spread.addEventListener('click', e => { if (spread._held) { e.stopPropagation(); e.preventDefault(); spread._held = false; } }, true);
+  spread.addEventListener('contextmenu', e => e.preventDefault());
+  function open(b) {
+    const p = photos.find(x => x.id == b.dataset.id); if (!p) return;
+    spread._held = true; buzz(8); sfx('pop'); table.style.overflow = 'hidden';
+    const from = PB.rect($('.pol', b)), W = Math.min(innerWidth * .86, 440, (innerHeight - 160) / 1.21), to = { left: (innerWidth - W) / 2, top: (innerHeight - W * 1.21) / 2, width: W };
+    const scrim = h('<div class="peek"></div>'), pol = PB.polaroid(p.url, p.born); pol.classList.add('peekpol');
+    Object.assign(pol.style, { left: to.left + 'px', top: to.top + 'px', width: W + 'px' });
+    document.body.append(scrim, pol);
+    const s = from.width / W, dx = from.left - to.left, dy = from.top - to.top, r = parseFloat(b.style.rotate) || 0;
+    pol.style.transformOrigin = '0 0';
+    scrim.animate([{ opacity: 0 }, { opacity: .82 }], { duration: reduce ? 1 : 260, easing: PB.OUT, fill: 'forwards' });
+    pol.animate([{ transform: `translate(${dx}px,${dy}px) scale(${s}) rotate(${r}deg)` }, { transform: 'none' }], { duration: reduce ? 1 : 340, easing: PB.OUT, fill: 'forwards' });
+    b.style.visibility = 'hidden';
+    peek = { b, scrim, pol, back: `translate(${dx}px,${dy}px) scale(${s}) rotate(${r}deg)` };
+  }
+  function close() {
+    const { b, scrim, pol, back } = peek; peek = null;
+    scrim.animate([{ opacity: .82 }, { opacity: 0 }], { duration: reduce ? 1 : 220, easing: 'ease-in', fill: 'forwards' }).finished.then(() => scrim.remove());
+    pol.animate([{ transform: getComputedStyle(pol).transform }, { transform: back }], { duration: reduce ? 1 : 260, easing: PB.MOVE, fill: 'forwards' }).finished.then(() => { pol.remove(); b.style.visibility = ''; table.style.overflow = ''; });
+  }
+}
+
+/* ---------- opening: names sweep in, then the camera rises into place ---------- */
+function opening() {
+  if (reduce) { app.classList.remove('intro'); return; }
+  const h1 = $('.top h1'), sub = $('.top p'), body = $('#cam'), bow = $('#cam .bow');
+  requestAnimationFrame(() => {
+    app.classList.remove('intro');
+    h1.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 900, easing: PB.OUT, fill: 'backwards' });
+    sub.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: 260, easing: PB.OUT, fill: 'backwards' });
+    body.animate([{ transform: 'translateY(105%)' }, { transform: 'none' }], { duration: 700, delay: 180, easing: PB.OUT, fill: 'backwards' });
+    bow.animate([{ opacity: 0, transform: 'translateY(-14px) rotate(-18deg) scale(.8)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 620, easing: PB.OUT, fill: 'backwards' });
+    $('.act').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 700, easing: PB.OUT, fill: 'backwards' });
+  });
+}
 ui();
+Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), wait(1200)]).then(() => requestAnimationFrame(() => requestAnimationFrame(opening)));
 }
 </script>
 </body>
