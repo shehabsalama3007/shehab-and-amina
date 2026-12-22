@@ -148,7 +148,7 @@ button{touch-action:manipulation}
     </div>
   </div>
 </main>
-<script src="pb.js"></script>
+<script src="pb.js?v=9"></script>
 <script>
 {
 const { $, h, R, wait, reduce, sfx, buzz, photos, cam } = PB;
@@ -293,11 +293,11 @@ function card(p) {
 }
 function toggle(p, b) {
   if (busy) return;
-  p.off = !p.off; b.classList.toggle('off', p.off); b.setAttribute('aria-pressed', String(!p.off));
+  p.off = !p.off; keep.put(p); b.classList.toggle('off', p.off); b.setAttribute('aria-pressed', String(!p.off));
   sfx('peg'); buzz(6); flash = '';
   ui();
 }
-function selectAll() { photos.forEach(p => p.off = false); spread.querySelectorAll('.print').forEach(b => { b.classList.remove('off'); b.setAttribute('aria-pressed', 'true'); }); sfx('peg'); buzz(6); ui(); }
+function selectAll() { photos.forEach(p => { p.off = false; keep.put(p); }); spread.querySelectorAll('.print').forEach(b => { b.classList.remove('off'); b.setAttribute('aria-pressed', 'true'); }); sfx('peg'); buzz(6); ui(); }
 // the rest of the table glides into the gaps (FLIP), never jumps
 function settle(mutate) {
   const before = new Map([...spread.children].map(b => [b, b.getBoundingClientRect()]));
@@ -322,6 +322,7 @@ async function wake() {
   return ok;
 }
 $('#ask').onclick = async () => { if (!(await wake())) fromFiles(true); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && $('#screen').classList.contains('on') && mode === 'shoot' && !cam.live()) { $('#ask').hidden = false; wake(); } });
 function clearNote() { const n = table.querySelector('.note'); if (n) n.remove(); flash = ''; }
 async function land(p, ejectIt) {
   clearNote();
@@ -369,6 +370,25 @@ $('#zoom').onclick = () => { cam.setZoom(cam.zoom >= 2.95 ? 1 : Math.floor(cam.z
 $('#gal').onclick = () => fromFiles(false);
 $('#flip').onclick = async () => { $('#flip svg').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(180deg)' }], { duration: 300, easing: PB.MOVE }); if (cam.live()) await cam.flip(); else { cam.facing = cam.facing === 'user' ? 'environment' : 'user'; await wake(); } };
 
+/* ---------- unsent photos are kept on the phone, so a reload never loses them ---------- */
+const keep = {
+  db: null,
+  open() { return this.db = this.db || new Promise((res, rej) => { const q = indexedDB.open('sa-photos', 1); q.onupgradeneeded = () => q.result.createObjectStore('p', { keyPath: 'key' }); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
+  async run(m, f) { try { const db = await this.open(); return await new Promise((res, rej) => { const t = db.transaction('p', m), q = f(t.objectStore('p')); t.oncomplete = () => res(q && q.result); t.onerror = t.onabort = () => rej(t.error); }); } catch (e) { return null; } },
+  keys: new Map(),
+  put(p) { if (!LIVE) return; if (!this.keys.has(p.id)) this.keys.set(p.id, Date.now() + Math.random()); return this.run('readwrite', s => s.put({ key: this.keys.get(p.id), blob: p.blob, off: !!p.off })); },
+  del(id) { const k = this.keys.get(id); if (k) return this.run('readwrite', s => s.delete(k)); }
+};
+{
+  const add0 = PB.add, rem0 = PB.remove;
+  PB.add = (b, u) => { const p = add0(b, u); keep.put(p); return p; };
+  PB.remove = id => { keep.del(id); rem0(id); };
+  if (LIVE) keep.run('readonly', s => s.getAll()).then(rows => {
+    if (!rows || !rows.length) return;
+    rows.forEach(r => { const p = add0(r.blob); p.born = 0; p.off = r.off; keep.keys.set(p.id, r.key); const b = card(p); if (p.off) { b.classList.add('off'); b.setAttribute('aria-pressed', 'false'); } spread.append(b); });
+    ui();
+  });
+}
 /* ---------- sending ---------- */
 function shrink(file) {
   return new Promise(res => {
@@ -378,10 +398,29 @@ function shrink(file) {
     img.src = url;
   });
 }
+const post = async (body, mode) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 75000); try { return await fetch(API, { method: 'POST', body, mode, signal: c.signal }); } finally { clearTimeout(t); } };
+const nap = ms => new Promise(r => setTimeout(r, ms * (.7 + Math.random() * .6)));
+// an empty post saves nothing; it only tells us whether this phone can read Google's answers
+let readable = null;
+async function canRead() {
+  if (readable !== null) return readable;
+  for (let i = 0; i < 3; i++) { try { const r = await (await post('{}')).json(); if (r && 'ok' in r) return readable = true; } catch (e) {} if (!navigator.onLine) return false; await nap(900 * (i + 1)); }
+  return false;
+}
 async function upload(p) {
   if (!LIVE) { await wait(300 + Math.random() * 200); return true; }
-  try { const d = await shrink(p.blob); await fetch(API, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ data: d.data, type: d.type, name: 'guest-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.jpg' }) }); return true; }
-  catch (e) { return false; }
+  try {
+    p.name = p.name || 'guest-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.jpg';
+    const d = await shrink(p.blob), body = JSON.stringify({ data: d.data, type: d.type, name: p.name });
+    if (await canRead()) {
+      for (let i = 0; i < 5; i++) {
+        if (i) await nap(1500 * 2 ** (i - 1));
+        try { const r = await (await post(body)).json(); if (r.ok) { keep.del(p.id); return true; } if (r.error === 'too big') return false; } catch (e) {}
+      }
+      return false;
+    }
+    await post(body, 'no-cors'); keep.del(p.id); return true;
+  } catch (e) { return false; }
 }
 $('#send').onclick = async () => {
   if (busy) return; if (!picked().length) return selectAll();
@@ -433,7 +472,7 @@ $('#send').onclick = async () => {
     table.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 260 });
   } else if (photos.length) flash = `${PB.plural(sent.length)} sent. The rest are still here`;
   else {
-    const note = h(`<div class="note"><h2>Sent</h2><p>${PB.plural(sent.length)} on their way. See everyone’s on 23 December, 10 AM</p>${LIVE ? '' : '<p class="demo">Preview only, nothing was uploaded</p>'}</div>`);
+    const note = h(`<div class="note"><h2>Sent</h2><p>${PB.plural(sent.length)} on ${sent.length === 1 ? 'its' : 'their'} way. See everyone’s on 23 December, 10 AM</p>${LIVE ? '' : '<p class="demo">Preview only, nothing was uploaded</p>'}</div>`);
     table.append(note); note.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: PB.OUT });
     $('#hint').textContent = 'Keep shooting, the camera’s still on';
   }

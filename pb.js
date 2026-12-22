@@ -105,7 +105,7 @@ const PB = (() => {
     },
     flip() { this.facing = this.facing === 'user' ? 'environment' : 'user'; return this.start(); },
     stop() { if (this.stream) this.stream.getTracks().forEach(t => t.stop()); this.stream = null; },
-    live() { return !!(this.stream && this.video && this.video.videoWidth); },
+    live() { return !!(this.stream && this.video && this.video.videoWidth && this.stream.getVideoTracks().some(t => t.readyState === 'live')); },
     snap() {
       const v = this.video, w = v.videoWidth, hh = v.videoHeight, s = Math.min(w, hh) / this.zoom, o = Math.min(Math.round(s), 1400);
       const c = document.createElement('canvas'); c.width = c.height = o; const g = c.getContext('2d');
